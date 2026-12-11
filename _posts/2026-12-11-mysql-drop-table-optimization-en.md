@@ -41,7 +41,7 @@ The low value of `bp_reads` shows that almost all the pages being accessed were 
 
 At the start, `bp_pg_free` is 1,024, the default value of `innodb_lru_scan_depth`. When the free-page count stays near this value, the available buffer pool space is already in use. To keep foreground threads from waiting for a free page, the background page cleaner scans the last 1,024 pages in the LRU list and frees eligible pages.
 
-When a statement needs to read a page from disk, its thread first tries to obtain a page from the free list. If the list is empty, it scans the LRU list for a clean page it can evict. If it finds none, it tries to flush and free a dirty page. Flushing takes longer, which slows statements and increases the number of active connections. In severe cases, it can affect instance availability.
+When a statement needs to read a page from disk, its thread first tries to obtain a page from the free list. If the list is empty, it scans the LRU list for a clean page it can evict. If it finds none, it tries to flush and free a dirty page. Flushing takes longer, which slows statements and increases the number of active connections. In severe cases, it can affect instance stability.
 
 The call stack below shows that the instance spent more than 59% of its CPU time obtaining free pages in `buf_LRU_get_free_block()`. Flushing dirty pages to obtain free pages accounted for 45% of total CPU time in `buf_flush_single_page_from_LRU()`.
 
