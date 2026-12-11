@@ -19,12 +19,14 @@ BGC 有两个主要瓶颈。
 
 AliSQL 的 Binlog in Redo 提交路径结合了两项优化。多个组通过共享 Buffer 并行准备 Binlog，缓解 Flush 阶段的串行瓶颈。Binlog Events与事务的 prepare 记录一起持久化到 InnoDB Redo，Binlog 文件的同步交给后台线程。Binlog in Redo 在 RDS 8.0 和 RDS 8.4 上均默认开启。详情请参考官网文档：[Binlog In Redo](https://help.aliyun.com/zh/rds/apsaradb-rds-for-mysql/binlog-in-redo)。
 
-这两项优化都已作为设计提案贡献给 MySQL 社区。最初的社区提案将它们一起讨论，后来拆为两个 issue。[原始提案 #114](https://github.com/mysql/mysql-community/issues/114)
+Binlog In Redo 已经在 AliSQL 中开源，我们也已将这项功能贡献给 MySQL 社区。AliSQL 研发团队正与 MySQL 官方研发团队合作，推进这项功能合入 MySQL 社区版本。[AliSQL 开源实现](https://github.com/alibaba/AliSQL/blob/master/wiki/binlog-in-redo/binlog-in-redo-en.md) · [社区提案 #114](https://github.com/mysql/mysql-community/issues/114)
 
-- **Binlog Parallel Flush** 通过并行填充共享 Buffer，提高高并发下的写入吞吐量。[Issue #832](https://github.com/mysql/mysql-server/issues/832)
-- **Deferred Binlog Sync with Redo Protection** 用 Redo 保护 Binlog Events，把 Binlog 文件同步移出提交的关键路径。[Issue #833](https://github.com/mysql/mysql-server/issues/833)
+我们会将两项优化拆成两个功能，分别提交。
 
-本文介绍 Binlog Parallel Flush，社区设计已经进入评审。后续文章再介绍 Binlog in Redo 的提交与崩溃恢复流程。[设计评审 PR #888](https://github.com/mysql/mysql-server/pull/888)
+- [Binlog Parallel Flush（#832）](https://github.com/mysql/mysql-server/issues/832)
+- [Binlog In Redo（#833）](https://github.com/mysql/mysql-server/issues/833)
+
+目前 Binlog Parallel Flush 已进入设计评审。本文介绍它如何缓解组提交的串行瓶颈，并给出压测结果。后续会有一篇文章单独介绍 Binlog In Redo。[设计评审 PR #888](https://github.com/mysql/mysql-server/pull/888)
 
 ## BGC 的两个瓶颈在提交路径的什么位置
 
