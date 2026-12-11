@@ -132,7 +132,7 @@ InnoDB cleans up AHI entries as part of dropping each index. It reads the extent
 2. If it is, check the page block's index pointer. A `NULL` pointer means the page has no AHI entries.
 3. If the page has AHI entries, read each record, compute its hash, and remove any matching AHI entry.
 
-The third step accounted for most of the cleanup time for the 10 GB table. Disabling AHI eliminates that step. The first two checks still run, and the sheer number of pages in a very large table makes the first check expensive. In the profile above, `buf_page_get_gen()` and its callees account for 46.24% of CPU time. The function itself accounts for 41.24%.
+The third step accounted for most of the cleanup time for the 10 GB table. Disabling AHI eliminates that step. The first two checks still run, and the huge number of pages in a very large table makes the first check expensive. In the profile above, `buf_page_get_gen()` and its callees account for 46.24% of CPU time. The function itself accounts for 41.24%.
 
 AliSQL moves AHI cleanup ahead of the table drop, where cleanup can run without holding `dict_sys::mutex`. When dropping an index, it then checks whether that index has any AHI entries. Since the earlier cleanup has already removed them, or AHI is disabled, it can skip the checks on individual pages.
 
