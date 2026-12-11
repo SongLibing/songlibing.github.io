@@ -1,6 +1,6 @@
 ---
 title: MySQL Binlog Parallel Flush
-description: 从组提交的 LOCK_log 瓶颈出发，分析多个提交组如何并行填充 Binlog 环形缓冲区，以及文件写入、持久化和引擎提交如何维持各自的顺序。
+description: 从组提交的 LOCK_log 瓶颈出发，分析多个提交组如何并行填充 Binlog 环形 Buffer，以及文件写入、持久化和引擎提交如何维持各自的顺序。
 date: 2026-12-11 00:00:00 +0800
 categories: [数据库, MySQL]
 tags: [MySQL, Binlog, 组提交, 性能优化]
@@ -10,18 +10,18 @@ published: false
 
 ## 背景
 
-MySQL 8.0 对 InnoDB 的写入路径做了多项并行化优化。Redo Log 改用支持并发填充的缓冲区，写入和刷盘交给专用后台线程。InnoDB 也将锁系统的全局互斥锁拆分为分片锁，降低访问锁队列时的竞争。随着这些热点得到缓解，开启 Binlog 的高并发写入负载中，Binlog Group Commit（BGC）成了主要瓶颈。[Redo Log 并行化（WL#10310）](https://dev.mysql.com/worklog/task/?id=10310) · [InnoDB 锁系统分片](https://dev.mysql.com/doc/relnotes/mysql/8.0/en/news-8-0-21.html) · [社区提案 #832](https://github.com/mysql/mysql-server/issues/832)
+MySQL 8.0 对 InnoDB 的写入路径做了多项并行化优化。Redo Log 改用支持并发填充的 Buffer，写入和刷盘交给专用后台线程。InnoDB 也将锁系统的全局互斥锁拆分为分片锁，降低访问锁队列时的竞争。随着这些热点得到缓解，开启 Binlog 的高并发写入负载中，Binlog Group Commit（BGC）成了主要瓶颈。[Redo Log 并行化（WL#10310）](https://dev.mysql.com/worklog/task/?id=10310) · [InnoDB 锁系统分片](https://dev.mysql.com/doc/relnotes/mysql/8.0/en/news-8-0-21.html) · [社区提案 #832](https://github.com/mysql/mysql-server/issues/832)
 
 BGC 有两个主要瓶颈。
 
 1. **Flush 阶段串行，限制高并发吞吐。** 一个提交组的 leader 持有 `LOCK_log`，逐个处理组内事务的 Binlog Cache，其他组必须等待。即使减少 Binlog 刷盘次数，这段工作也仍然串行。
 2. **两次同步 I/O 串联，增加提交延迟。** 在 `innodb_flush_log_at_trx_commit=1`、`sync_binlog=1` 时，同一个提交组要先同步 Redo，再同步 Binlog 文件。组提交可以让多个事务分摊 I/O，但单组仍需等待这两次同步。
 
-AliSQL 的 Binlog in Redo 提交路径结合了两项优化。多个组通过共享缓冲区并行准备 Binlog，缓解 Flush 阶段的串行瓶颈。Binlog 事件与事务的 prepare 记录一起持久化到 InnoDB Redo，Binlog 文件的同步交给后台线程。在 RDS MySQL 8.4 的参数表中，Binlog in Redo 的开关默认是 `ON`，实际是否走这条路径仍取决于实例配置和事务是否满足条件。[AliSQL Binlog in Redo](https://help.aliyun.com/zh/rds/apsaradb-rds-for-mysql/binlog-in-redo) · [RDS MySQL 8.4 参数表](https://help.aliyun.com/zh/rds/apsaradb-rds-for-mysql/rds-mysql-parameters-list/)
+AliSQL 的 Binlog in Redo 提交路径结合了两项优化。多个组通过共享 Buffer 并行准备 Binlog，缓解 Flush 阶段的串行瓶颈。Binlog 事件与事务的 prepare 记录一起持久化到 InnoDB Redo，Binlog 文件的同步交给后台线程。在 RDS MySQL 8.4 的参数表中，Binlog in Redo 的开关默认是 `ON`，实际是否走这条路径仍取决于实例配置和事务是否满足条件。[AliSQL Binlog in Redo](https://help.aliyun.com/zh/rds/apsaradb-rds-for-mysql/binlog-in-redo) · [RDS MySQL 8.4 参数表](https://help.aliyun.com/zh/rds/apsaradb-rds-for-mysql/rds-mysql-parameters-list/)
 
 这两项优化都已作为设计提案贡献给 MySQL 社区。最初的社区提案将它们一起讨论，后来拆为两个 issue。[原始提案 #114](https://github.com/mysql/mysql-community/issues/114)
 
-- **Binlog Parallel Flush** 通过并行填充共享缓冲区，提高高并发下的写入吞吐量。[Issue #832](https://github.com/mysql/mysql-server/issues/832)
+- **Binlog Parallel Flush** 通过并行填充共享 Buffer，提高高并发下的写入吞吐量。[Issue #832](https://github.com/mysql/mysql-server/issues/832)
 - **Deferred Binlog Sync with Redo Protection** 用 Redo 保护 Binlog 事件，把 Binlog 文件同步移出提交的关键路径。[Issue #833](https://github.com/mysql/mysql-server/issues/833)
 
 本文介绍 Binlog Parallel Flush，社区设计已经进入评审。后续文章再介绍 Binlog in Redo 的提交与崩溃恢复流程。[设计评审 PR #888](https://github.com/mysql/mysql-server/pull/888)
@@ -36,7 +36,7 @@ AliSQL 的 Binlog in Redo 提交路径结合了两项优化。多个组通过共
 
 ## Binlog Parallel Flush 的设计
 
-把 Flush 拆成两段。**Flush Prepare** 在 `LOCK_log` 下确定顺序和文件位置。之后，各组 leader 可以并行填充共享缓冲区，由后台写线程按确定的顺序写入文件。后台同步线程负责 `fsync`。
+把 Flush 拆成两段。**Flush Prepare** 在 `LOCK_log` 下确定顺序和文件位置。之后，各组 leader 可以并行填充共享 Buffer，由后台写线程按确定的顺序写入文件。后台同步线程负责 `fsync`。
 
 ### 给每个提交组预留一个文件区间
 
@@ -44,7 +44,7 @@ AliSQL 的 Binlog in Redo 提交路径结合了两项优化。多个组通过共
 
 精确计算长度是并行的前提。例如 GTID 事件中采用变长编码的字段在跨过编码边界时会变长。如果预留时少算了一个字节，后续组的起点就会落在前一组的数据里。
 
-预留的是文件位置。缓冲区本身是一块共享的环形内存，文件位置通过取模映射到缓冲区偏移。假设缓冲区容量为 `C`，后台已经写到了 `flushed_pos`，那么整个组的结束位置满足 `end <= flushed_pos + C` 时，leader 才能开始填充。这个条件保证环形缓冲区回绕时，后面的组不会覆盖尚未写入文件的字节。等待空间的普通提交组已经释放了 `LOCK_log`。[设计 PR #888](https://github.com/mysql/mysql-server/pull/888)
+预留的是文件位置。Buffer 本身是一块共享的环形内存，文件位置通过取模映射到 Buffer 偏移。假设 Buffer 容量为 `C`，后台已经写到了 `flushed_pos`，那么整个组的结束位置满足 `end <= flushed_pos + C` 时，leader 才能开始填充。这个条件保证环形 Buffer 回绕时，后面的组不会覆盖尚未写入文件的字节。等待空间的普通提交组已经释放了 `LOCK_log`。[设计 PR #888](https://github.com/mysql/mysql-server/pull/888)
 
 ### 内存里可以乱序完成，文件里必须连续
 
@@ -58,15 +58,15 @@ AliSQL 的 Binlog in Redo 提交路径结合了两项优化。多个组通过共
 A 就绪后        [ A           | B           | C ] → 顺序写入文件
 ```
 
-组内的事件已经全部写入缓冲区，并且引擎日志达到该配置要求的准备条件后，leader 才把组标记为就绪。后台写线程从上次写入的位置开始，找到最长的一段连续就绪区间，将其写入 Binlog 文件。一旦遇到缺口就停止。这样，写线程可以合并多组数据，复制线程也只会看到完整的 Binlog 前缀。
+组内的事件已经全部写入 Buffer，并且引擎日志达到该配置要求的准备条件后，leader 才把组标记为就绪。后台写线程从上次写入的位置开始，找到最长的一段连续就绪区间，将其写入 Binlog 文件。一旦遇到缺口就停止。这样，写线程可以合并多组数据，复制线程也只会看到完整的 Binlog 前缀。
 
-这个例子也说明了并行刷写的一个限制。队首的组迟迟不能就绪时，后续组即使已经填完也得等着。写入位置不前进，环形缓冲区就无法回收空间，更多 leader 会在缓冲区前等待。
+这个例子也说明了并行刷写的一个限制。队首的组迟迟不能就绪时，后续组即使已经填完也得等着。写入位置不前进，环形 Buffer 就无法回收空间，更多 leader 会在 Buffer 前等待。
 
-对于放不进缓冲区的提交组，leader 等前面的组写完后，在 `LOCK_log` 下把这一组直接写入文件。该组之后仍按相同的写入或同步进度等待，再进入引擎提交。缓冲区大小因此决定哪些组能并行填充，并不限制事务大小。设计中的 `binlog_direct_write_groups` 和 `binlog_total_write_groups` 可以用来观察有多少组走了直接写入路径。[设计 PR #888](https://github.com/mysql/mysql-server/pull/888)
+对于放不进 Buffer 的提交组，leader 等前面的组写完后，在 `LOCK_log` 下把这一组直接写入文件。该组之后仍按相同的写入或同步进度等待，再进入引擎提交。Buffer 大小因此决定哪些组能并行填充，并不限制事务大小。设计中的 `binlog_direct_write_groups` 和 `binlog_total_write_groups` 可以用来观察有多少组走了直接写入路径。[设计 PR #888](https://github.com/mysql/mysql-server/pull/888)
 
 ### 写入、持久化和引擎提交是三个不同的进度
 
-**写入文件。** 写线程推进已写入的位置，并释放相应的缓冲区空间。此时文件内容可能仍在操作系统缓存里。
+**写入文件。** 写线程推进已写入的位置，并释放相应的 Buffer 空间。此时文件内容可能仍在操作系统缓存里。
 
 **同步到磁盘。** 独立的同步线程执行 `fsync`。当 `sync_binlog=1` 时，提交组等待同步完成，供 dump 线程读取的 Binlog 结束位置也在同步完成后推进。设计允许一次 `fsync` 覆盖多个已写入的组。组在 Flush Prepare 时记录是否需要等待同步，运行时修改 `sync_binlog` 不会改变这个组已经选定的等待条件。
 
