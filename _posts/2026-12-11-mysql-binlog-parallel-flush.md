@@ -8,25 +8,37 @@ toc: true
 published: false
 ---
 
-一台 64 核的服务器，打开 Binlog 后不断增加写入线程，为什么事务吞吐量会提前见顶？即使把 `sync_binlog` 调大、减少 Binlog 的刷盘次数，问题也可能依然存在。要解释这个现象，需要先看组提交的 Flush 阶段里，哪些操作在持有 `LOCK_log` 时执行。
+## 背景
 
-本文分析 Libing Song 和 Genze Wu 提交的 Binlog Parallel Flush 设计。下文的执行流程和系统变量均以设计评审稿为准，PR 目前还在评审中。[设计 PR #888](https://github.com/mysql/mysql-server/pull/888) · [需求 #832](https://github.com/mysql/mysql-server/issues/832)
+MySQL 8.0 对 InnoDB 的写入路径做了多项并行化优化。Redo Log 改用支持并发填充的缓冲区，写入和刷盘交给专用后台线程。InnoDB 也将锁系统的全局互斥锁拆分为分片锁，降低访问锁队列时的竞争。随着这些热点得到缓解，开启 Binlog 的高并发写入负载中，Binlog Group Commit（BGC）成了主要瓶颈。[Redo Log 并行化（WL#10310）](https://dev.mysql.com/worklog/task/?id=10310) · [InnoDB 锁系统分片](https://dev.mysql.com/doc/relnotes/mysql/8.0/en/news-8-0-21.html) · [社区提案 #832](https://github.com/mysql/mysql-server/issues/832)
 
-## 组提交为什么还会卡在 Flush 阶段
+BGC 有两个主要瓶颈。
 
-传统的 Binlog 组提交把 `ordered_commit()` 分成三个阶段。一个提交组由一个 leader 负责推进，组内其他会话作为 follower 等待。
+1. **Flush 阶段串行，限制高并发吞吐。** 一个提交组的 leader 持有 `LOCK_log`，逐个处理组内事务的 Binlog Cache，其他组必须等待。即使减少 Binlog 刷盘次数，这段工作也仍然串行。
+2. **两次同步 I/O 串联，增加提交延迟。** 在 `innodb_flush_log_at_trx_commit=1`、`sync_binlog=1` 时，同一个提交组要先同步 Redo，再同步 Binlog 文件。组提交可以让多个事务分摊 I/O，但单组仍需等待这两次同步。
 
-| 阶段 | 主要操作 |
-| --- | --- |
-| Flush | 处理引擎日志的刷写，为事务分配 GTID，把组内各事务的 Binlog Cache 格式化后写入 Binlog 文件。 |
-| Sync | 按 `sync_binlog` 的配置同步 Binlog 文件。 |
-| Commit | 提交存储引擎事务，更新 GTID 状态，并执行提交相关的 hook。 |
+AliSQL 的 Binlog in Redo 提交路径结合了两项优化。多个组通过共享缓冲区并行准备 Binlog，缓解 Flush 阶段的串行瓶颈。Binlog 事件与事务的 prepare 记录一起持久化到 InnoDB Redo，Binlog 文件的同步交给后台线程。在 RDS MySQL 8.4 的参数表中，Binlog in Redo 的开关默认是 `ON`，实际是否走这条路径仍取决于实例配置和事务是否满足条件。[AliSQL Binlog in Redo](https://help.aliyun.com/zh/rds/apsaradb-rds-for-mysql/binlog-in-redo) · [RDS MySQL 8.4 参数表](https://help.aliyun.com/zh/rds/apsaradb-rds-for-mysql/rds-mysql-parameters-list/)
 
-三个阶段可以形成流水线。A 组在 Sync 阶段时，B 组已经可以进入 Flush 阶段。不过，同一时间只有一个组的 leader 能在 `LOCK_log` 下处理 Flush。组提交减少了 I/O 次数，组内逐个处理 Binlog Cache 的工作仍然由一个线程串行执行。高并发下，即使存储还有余量，后续提交组也会排在这个线程后面。
+这两项优化都已作为设计提案贡献给 MySQL 社区。最初的社区提案将它们一起讨论，后来拆为两个 issue。[原始提案 #114](https://github.com/mysql/mysql-community/issues/114)
 
-哪些操作必须串行？文件偏移、自动 GTID、`sequence_number` 和 `last_committed` 都要按 Binlog 顺序确定。一旦确定了每组的字节范围，不同组就可以同时格式化事件，把数据复制到各自的缓冲区。并行刷写主要缩短的就是这段工作占用 `LOCK_log` 的时间。[设计 PR #888](https://github.com/mysql/mysql-server/pull/888)
+- **Binlog Parallel Flush** 通过并行填充共享缓冲区，提高高并发下的写入吞吐量。[Issue #832](https://github.com/mysql/mysql-server/issues/832)
+- **Deferred Binlog Sync with Redo Protection** 用 Redo 保护 Binlog 事件，把 Binlog 文件同步移出提交的关键路径。[Issue #833](https://github.com/mysql/mysql-server/issues/833)
 
-## 给每个提交组预留一个文件区间
+本文介绍 Binlog Parallel Flush，社区设计已经进入评审。后续文章再介绍 Binlog in Redo 的提交与崩溃恢复流程。[设计评审 PR #888](https://github.com/mysql/mysql-server/pull/888)
+
+## BGC 的两个瓶颈在提交路径的什么位置
+
+传统 BGC 将提交分为 Flush、Sync 和 Commit 三个阶段。不同组可以在不同阶段重叠执行。例如 A 组进入 Sync 后，B 组可以进入 Flush。但同一时刻只有一个组能在 `LOCK_log` 下执行 Flush。双 1 配置下，对同一个组来说，Redo 和 Binlog 同步仍然要先后完成。
+
+![传统 BGC 的两个瓶颈。Flush 阶段持有 LOCK_log 串行处理提交组，同一组在双 1 配置下依次等待 Redo 和 Binlog 同步。](/assets/img/binlog-parallel-flush-bgc.svg)
+
+图按同一个提交组的执行顺序绘制。Flush 阶段先等待引擎的 prepare 日志持久化，再处理组内的 Binlog Cache。Sync 阶段将 Binlog 文件同步到盘，然后才进入引擎 Commit。两次同步 I/O 属于不同阶段，但都处在这个提交组的关键路径上。[原始提交路径示意图](https://github.com/mysql/mysql-server/issues/833)
+
+## Binlog Parallel Flush 的设计
+
+把 Flush 拆成两段。**Flush Prepare** 在 `LOCK_log` 下确定顺序和文件位置。之后，各组 leader 可以并行填充共享缓冲区，由后台写线程按确定的顺序写入文件。后台同步线程负责 `fsync`。
+
+### 给每个提交组预留一个文件区间
 
 设计继续使用现有的 Flush 队列组队。Leader 取得 `LOCK_log` 后，为组内事务分配自动 GTID，计算逻辑时间戳和依赖信息，再根据事件的实际编码长度给整组预留一段连续的文件区间。这个区间也决定事件头里的 `end_log_pos`。
 
@@ -34,7 +46,7 @@ published: false
 
 预留的是文件位置。缓冲区本身是一块共享的环形内存，文件位置通过取模映射到缓冲区偏移。假设缓冲区容量为 `C`，后台已经写到了 `flushed_pos`，那么整个组的结束位置满足 `end <= flushed_pos + C` 时，leader 才能开始填充。这个条件保证环形缓冲区回绕时，后面的组不会覆盖尚未写入文件的字节。等待空间的普通提交组已经释放了 `LOCK_log`。[设计 PR #888](https://github.com/mysql/mysql-server/pull/888)
 
-## 内存里可以乱序完成，文件里必须连续
+### 内存里可以乱序完成，文件里必须连续
 
 假设 A、B、C 三个组按顺序拿到了文件区间，B 和 C 先填完，A 还没准备好。
 
@@ -52,7 +64,7 @@ A 就绪后        [ A           | B           | C ] → 顺序写入文件
 
 对于放不进缓冲区的提交组，leader 等前面的组写完后，在 `LOCK_log` 下把这一组直接写入文件。该组之后仍按相同的写入或同步进度等待，再进入引擎提交。缓冲区大小因此决定哪些组能并行填充，并不限制事务大小。设计中的 `binlog_direct_write_groups` 和 `binlog_total_write_groups` 可以用来观察有多少组走了直接写入路径。[设计 PR #888](https://github.com/mysql/mysql-server/pull/888)
 
-## 写入、持久化和引擎提交是三个不同的进度
+### 写入、持久化和引擎提交是三个不同的进度
 
 **写入文件。** 写线程推进已写入的位置，并释放相应的缓冲区空间。此时文件内容可能仍在操作系统缓存里。
 
@@ -62,21 +74,35 @@ A 就绪后        [ A           | B           | C ] → 顺序写入文件
 
 对于 `sync_binlog=N`（`N > 1`），设计让提交组等待写入，由后台线程按组数或 `sync_binlog_interval` 触发同步。`sync_binlog=0` 也引入按时间触发的后台同步。间隔从上次同步完成后计算，实际时间还受 I/O 耗时和线程调度影响。按时间触发同步并不等同于每次提交都已持久化。[设计 PR #888](https://github.com/mysql/mysql-server/pull/888)
 
-## 压测结果
+## 性能效果
 
-Issue #832 给出了 64 核、256 GB 服务器上的 CPU 密集型 sysbench 结果。测试使用 8 张表，每张 100 万行。下表取自原始图表中的 128 和 512 线程两组数据，百分比表示相对基线的吞吐增幅。
+使用 sysbench `oltp_update_non_index` 比较两个 MySQL Community 26.10.0.1 构建。该负载更新非索引列。两组使用相同的实例规格、CPU 绑定和 Data 盘限额。
 
-| 持久化设置（Binlog / InnoDB） | 负载 | 128 线程 | 512 线程 |
-| --- | --- | ---: | ---: |
-| `1000 / 2` | `oltp_update_non_index` | +41.86% | +75.58% |
-| `1000 / 2` | `oltp_write_only` | +8.91% | +28.87% |
-| `1 / 1` | `oltp_update_non_index` | +21.49% | +39.50% |
-| `1 / 1` | `oltp_write_only` | +17.31% | +29.29% |
+| 项目 | 基准 | 对比 1 |
+| --- | --- | --- |
+| 构建标识 | `4573da3722ad` | `7c420456bca8` |
+| 检测版本 | `26.10.0-alios7-source-rpm` | `26.10.0-alios7-source-rpm` |
+| 实例规格 | 64 核 / 256 GB | 64 核 / 256 GB |
+| CPU cpuset | `48-95,144-159` | `48-95,144-159` |
+| 内存限制 | 280 GiB | 280 GiB |
+| Data 盘读、写 IOPS 上限 | 各 150,000 | 各 150,000 |
+| Data 盘读、写带宽上限 | 各 3,500 MiB/s | 各 3,500 MiB/s |
+| sysbench 版本 | `1.1.0-bb48afc` | `1.1.0-bb48afc` |
 
-两种持久化设置下都观察到了吞吐量提升，增幅随负载和并发度变化。这些数据来自提案中的测试环境。设计还把低并发回归、256 线程下的 P99 提交延迟、有序提交和大事务列为单独的验收项目，吞吐图本身无法回答这些问题。[Issue #832 压测图](https://github.com/mysql/mysql-server/issues/832) · [PR #888 验收条件](https://github.com/mysql/mysql-server/pull/888/files)
+![oltp_update_non_index 分组柱状图，对比基准和对比 1 在 1 至 1024 线程下的吞吐量。](/assets/img/binlog-parallel-flush-throughput.svg)
 
-## 后续方案为什么还要把 Binlog 写进 Redo
+| 并发线程数 | 基准 | 对比 1 | 对比 1 提升 |
+| ---: | ---: | ---: | ---: |
+| 1 | 5,956.82 | 5,197.06 | -12.75% |
+| 8 | 31,530.15 | 35,490.42 | +12.56% |
+| 16 | 53,459.23 | 61,885.78 | +15.76% |
+| 32 | 87,784.87 | 106,495.92 | +21.31% |
+| 64 | 119,751.43 | 171,758.77 | +43.43% |
+| 128 | 141,167.57 | 225,104.06 | +59.46% |
+| 256 | 166,542.63 | 283,590.05 | +70.28% |
+| 512 | 183,989.45 | 334,901.64 | +82.02% |
+| 1024 | 148,137.00 | 331,450.30 | +123.75% |
 
-最初的社区提案把两个瓶颈放在一起讨论。第一个是 Flush 阶段串行造成的吞吐瓶颈。第二个是双 1 配置下，同一次提交需要先持久化引擎的 prepare 状态，再同步 Binlog 文件，两次同步 I/O 都会增加提交延迟。[社区提案 #114](https://github.com/mysql/mysql-community/issues/114) · [社区讨论 #126](https://github.com/mysql/mysql-community/discussions/126)
+单线程下，对比 1 的吞吐量下降 12.75%，从 8 线程开始超过基准。128 线程时提升 59.46%，512 线程时提升 82.02%。从 512 增加到 1024 线程时，基准吞吐量由约 18.4 万降到约 14.8 万，对比 1 仍保持在约 33 万，因此相对增幅达到 123.75%。对比 1 的最高吞吐量出现在 512 线程。
 
-#832 通过缩短 `LOCK_log` 的持锁时间提高并发度。`sync_binlog=1` 时，事务仍然要等 Binlog 文件同步。依赖它的 #833 提议将 Binlog 事件和事务的 prepare 记录一起持久化到 InnoDB Redo，再由后台线程同步 Binlog 文件。若发生崩溃，恢复流程从 Redo 补齐尚未持久化到 Binlog 文件的事件。前一个方案处理的是多个提交组如何并发推进，后一个方案处理的是一次提交需要等待几次同步 I/O。[Deferred Binlog Sync with Redo Protection #833](https://github.com/mysql/mysql-server/issues/833)
+测试记录未注明吞吐量单位或持久化参数。图表沿用原始吞吐量数值，结论限于这两个构建在该负载下的对比。
