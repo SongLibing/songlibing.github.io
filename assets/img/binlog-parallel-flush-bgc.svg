@@ -38,9 +38,9 @@
       <text x="252" y="475">持久化 Binlog（fsync）</text>
       <text x="252" y="620">提交引擎事务，更新 GTID 状态</text>
     </g>
-    <path d="M431 184 H435 A9 9 0 0 1 444 193 V325 A9 9 0 0 1 435 334 H431"
+    <path d="M431 184 H436 A4 4 0 0 1 440 188 V253 Q440 259 446 259 H458
+             M431 334 H436 A4 4 0 0 0 440 330 V265 Q440 259 446 259"
           fill="none" stroke="#315d8c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M444 259 H458" fill="none" stroke="#315d8c" stroke-width="2" stroke-linecap="round"/>
     <g fill="#244f7c" font-size="16">
       <text x="466" y="253" font-weight="700">并发瓶颈 · Flush 串行</text>
       <text x="466" y="278">后续组必须等待</text>
