@@ -34,8 +34,7 @@
       <rect x="94" y="589" width="316" height="48" rx="8" fill="#fff" stroke="#a1b7d0"/>
     </g>
     <g text-anchor="middle" font-size="17" font-weight="600">
-      <text x="252" y="180">持久化 Redo</text>
-      <text x="252" y="202">持久化 prepare 记录</text>
+      <text x="252" y="190">持久化 prepare 状态到 Redo</text>
       <text x="252" y="272">分配 GTID</text>
       <text x="252" y="340">Flush Binlog 到文件</text>
       <text x="252" y="475">持久化 Binlog（fsync）</text>
