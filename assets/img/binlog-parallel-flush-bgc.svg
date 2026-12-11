@@ -41,8 +41,7 @@
     <path d="M430 112 H447 V365 H430 M447 234 H469" fill="none" stroke="#315d8c" stroke-width="2"/>
     <g fill="#244f7c" font-size="16">
       <text x="478" y="228" font-weight="700">并发瓶颈 · Flush 串行</text>
-      <text x="478" y="254">一个组持有 LOCK_log</text>
-      <text x="478" y="280">后续组必须等待</text>
+      <text x="478" y="254">后续组必须等待</text>
     </g>
   </g>
 </svg>
