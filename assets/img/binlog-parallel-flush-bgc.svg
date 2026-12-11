@@ -20,22 +20,23 @@
     </g>
     <g fill="none" stroke="#52657c" stroke-width="2" marker-end="url(#arrow)">
       <path d="M43 149 V606"/>
-      <path d="M252 226 V247"/>
+      <path d="M252 213 V230"/><path d="M252 267 V284"/>
       <path d="M365 320 V410"/>
       <path d="M365 462 V555"/>
     </g>
     <text x="31" y="137" font-size="13" fill="#52657c">时间</text>
     <g stroke-width="1.5">
-      <rect x="94" y="155" width="316" height="71" rx="8" fill="#fff" stroke="#a1b7d0"/>
-      <rect x="94" y="251" width="316" height="69" rx="8" fill="#fff" stroke="#a1b7d0"/>
+      <rect x="94" y="155" width="316" height="58" rx="8" fill="#fff" stroke="#a1b7d0"/>
+      <rect x="94" y="234" width="316" height="33" rx="8" fill="#fff" stroke="#a1b7d0"/>
+      <rect x="94" y="288" width="316" height="32" rx="8" fill="#fff" stroke="#a1b7d0"/>
       <rect x="94" y="414" width="316" height="48" rx="8" fill="#fff" stroke="#a1b7d0"/>
       <rect x="94" y="559" width="316" height="48" rx="8" fill="#fff" stroke="#a1b7d0"/>
     </g>
     <g text-anchor="middle" font-size="17" font-weight="600">
-      <text x="252" y="184">持久化 Redo</text>
-      <text x="252" y="208">持久化 prepare 记录</text>
-      <text x="252" y="278">分配 GTID、处理 Binlog Cache</text>
-      <text x="252" y="303">写入 Binlog 文件</text>
+      <text x="252" y="180">持久化 Redo</text>
+      <text x="252" y="202">持久化 prepare 记录</text>
+      <text x="252" y="257">分配 GTID</text>
+      <text x="252" y="310">Flush Binlog 到文件</text>
       <text x="252" y="445">持久化 Binlog（fsync）</text>
       <text x="252" y="590">提交引擎事务，更新 GTID 状态</text>
     </g>
