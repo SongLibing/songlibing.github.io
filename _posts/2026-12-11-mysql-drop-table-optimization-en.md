@@ -210,7 +210,7 @@ DROP TABLE t1_bak;
 
 Truncate the file through `hard_link_t1_bak.ibd` in increments, then remove the link.
 
-Discarding the tablespace avoids dropping individual indexes, which avoids the AHI cleanup cost described above. The LRU scan still runs.
+Discarding the tablespace avoids dropping individual indexes, which avoids the AHI cleanup cost described above. This approach cannot avoid the LRU scan, which can affect instance stability on servers with large buffer pools.
 
 ## Improvements in MySQL 8.0
 
