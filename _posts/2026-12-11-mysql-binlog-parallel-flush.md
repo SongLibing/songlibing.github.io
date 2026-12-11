@@ -28,13 +28,13 @@ Binlog In Redo 已经在 AliSQL 中开源，我们也已将这项功能贡献给
 
 目前 Binlog Parallel Flush 已进入设计评审。本文介绍它如何缓解组提交的串行瓶颈，并给出压测结果。后续会有一篇文章单独介绍 Binlog In Redo。[设计评审 PR #888](https://github.com/mysql/mysql-server/pull/888)
 
-## BGC 的两个瓶颈在提交路径的什么位置
+## BGC 的并发瓶颈
 
-传统 BGC 将提交分为 Flush、Sync 和 Commit 三个阶段。不同组可以在不同阶段重叠执行。例如 A 组进入 Sync 后，B 组可以进入 Flush。但同一时刻只有一个组能在 `LOCK_log` 下执行 Flush。双 1 配置下，对同一个组来说，Redo 和 Binlog 同步仍然要先后完成。
+传统 BGC 将提交分为 Flush、Sync 和 Commit 三个阶段。不同组可以在不同阶段重叠执行。例如 A 组进入 Sync 后，B 组可以进入 Flush。但同一时刻只有一个组能在 `LOCK_log` 下执行 Flush。
 
-![传统 BGC 的两个瓶颈。Flush 阶段持有 LOCK_log 串行处理提交组，同一组在双 1 配置下依次等待 Redo 和 Binlog 同步。](/assets/img/binlog-parallel-flush-bgc.svg)
+![传统 BGC 的并发瓶颈。一个提交组持有 LOCK_log 执行 Flush，后续组必须等待。](/assets/img/binlog-parallel-flush-bgc.svg)
 
-图按同一个提交组的执行顺序绘制。Flush 阶段先等待引擎的 prepare 日志持久化，再处理组内的 Binlog Cache。Sync 阶段将 Binlog 文件同步到盘，然后才进入引擎 Commit。两次同步 I/O 属于不同阶段，但都处在这个提交组的关键路径上。[原始提交路径示意图](https://github.com/mysql/mysql-server/issues/833)
+Flush 阶段的 leader 持有 `LOCK_log`，逐个处理组内事务的 Binlog Cache 并写入 Binlog 文件。整个组完成 Flush 后，下一个组才能取得锁。高并发时，组内事务越多，其他组等待进入 Flush 阶段的时间就可能越长。
 
 ## Binlog Parallel Flush 的设计
 

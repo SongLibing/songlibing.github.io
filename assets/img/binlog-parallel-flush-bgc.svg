@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 660" role="img" aria-labelledby="title desc">
-  <title id="title">传统 Binlog Group Commit 的两个瓶颈</title>
-  <desc id="desc">时间从上到下。Flush 阶段只有一个 leader 持有 LOCK_log。双 1 配置下，提交组先持久化 Redo，再持久化 Binlog，最后提交引擎事务。</desc>
+  <title id="title">传统 Binlog Group Commit 的并发瓶颈</title>
+  <desc id="desc">时间从上到下。Flush 阶段只有一个组的 leader 持有 LOCK_log，后续提交组必须等待。</desc>
   <defs>
     <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
       <path d="M0 0 L8 4 L0 8 Z" fill="#52657c"/>
@@ -9,7 +9,7 @@
   <rect width="720" height="660" rx="18" fill="#fff"/>
   <g font-family="Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif" fill="#17283f">
     <text x="28" y="43" font-size="27" font-weight="700">传统 Binlog Group Commit</text>
-    <text x="28" y="74" font-size="16" fill="#52657c">同一个提交组的执行时间线（双 1 配置）</text>
+    <text x="28" y="74" font-size="16" fill="#52657c">同一个提交组的执行时间线</text>
     <rect x="74" y="103" width="356" height="240" rx="12" fill="#eef4fb" stroke="#a1b7d0"/>
     <rect x="74" y="365" width="356" height="123" rx="12" fill="#f7f9fc" stroke="#c4cede"/>
     <rect x="74" y="511" width="356" height="123" rx="12" fill="#f7f9fc" stroke="#c4cede"/>
@@ -26,30 +26,24 @@
     </g>
     <text x="31" y="137" font-size="13" fill="#52657c">时间</text>
     <g stroke-width="1.5">
-      <rect x="94" y="155" width="316" height="71" rx="8" fill="#fff1e8" stroke="#c75e29"/>
+      <rect x="94" y="155" width="316" height="71" rx="8" fill="#fff" stroke="#a1b7d0"/>
       <rect x="94" y="251" width="316" height="69" rx="8" fill="#fff" stroke="#a1b7d0"/>
-      <rect x="94" y="414" width="316" height="48" rx="8" fill="#fff1e8" stroke="#c75e29"/>
+      <rect x="94" y="414" width="316" height="48" rx="8" fill="#fff" stroke="#a1b7d0"/>
       <rect x="94" y="559" width="316" height="48" rx="8" fill="#fff" stroke="#a1b7d0"/>
     </g>
     <g text-anchor="middle" font-size="17" font-weight="600">
-      <text x="252" y="184" fill="#933e18">持久化 Redo</text>
-      <text x="252" y="208" fill="#933e18">持久化 prepare 记录</text>
+      <text x="252" y="184">持久化 Redo</text>
+      <text x="252" y="208">持久化 prepare 记录</text>
       <text x="252" y="278">分配 GTID、处理 Binlog Cache</text>
       <text x="252" y="303">写入 Binlog 文件</text>
-      <text x="252" y="445" fill="#933e18">持久化 Binlog（fsync）</text>
+      <text x="252" y="445">持久化 Binlog（fsync）</text>
       <text x="252" y="590">提交引擎事务，更新 GTID 状态</text>
     </g>
     <path d="M430 112 H447 V335 H430 M447 219 H469" fill="none" stroke="#315d8c" stroke-width="2"/>
     <g fill="#244f7c" font-size="16">
-      <text x="478" y="213" font-weight="700">瓶颈一 · Flush 串行</text>
+      <text x="478" y="213" font-weight="700">并发瓶颈 · Flush 串行</text>
       <text x="478" y="239">一个组持有 LOCK_log</text>
       <text x="478" y="265">后续组必须等待</text>
-    </g>
-    <path d="M410 186 H459 V438 H410 M459 390 H469" fill="none" stroke="#c75e29" stroke-width="2" stroke-dasharray="5 4"/>
-    <g fill="#933e18" font-size="16">
-      <text x="478" y="386" font-weight="700">瓶颈二 · 两次同步 I/O</text>
-      <text x="478" y="412">同一个组先持久化 Redo</text>
-      <text x="478" y="438">再持久化 Binlog</text>
     </g>
   </g>
 </svg>
