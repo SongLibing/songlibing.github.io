@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1050 575" role="img" aria-labelledby="title desc">
-<title id="title">oltp_update_non_index 吞吐量对比</title>
-<desc id="desc">两组柱分别表示基准与对比 1，横轴为并发线程数，纵轴使用原始报告数值。柱组上方显示相对提升。</desc>
+<title id="title">oltp_update_non_index QPS 对比</title>
+<desc id="desc">两组柱分别表示基准与对比 1，横轴为并发线程数，纵轴为 QPS（每秒查询数）。柱组上方显示相对提升。</desc>
 <rect width="1050" height="575" rx="18" fill="#fff"/>
 <g font-family="Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif" fill="#17283f">
 <text x="30" y="44" font-size="29" font-weight="700">oltp_update_non_index</text>
@@ -9,7 +9,7 @@
 <text x="694" y="72" font-size="16">基准</text>
 <rect x="778" y="58" width="20" height="15" fill="#146d66"/>
 <text x="806" y="72" font-size="16">对比 1</text>
-<text x="91" y="104" font-size="15" fill="#52657c">吞吐量（原始报告数值）</text>
+<text x="91" y="104" font-size="15" fill="#52657c">QPS（每秒查询数）</text>
 <path d="M91 488.0 H1018" stroke="#d9e2ec"/>
 <text x="81" y="493.0" text-anchor="end" font-size="14">0</text>
 <path d="M91 428.0 H1018" stroke="#d9e2ec"/>
