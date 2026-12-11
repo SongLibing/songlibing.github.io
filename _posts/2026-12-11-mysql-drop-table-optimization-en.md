@@ -195,7 +195,7 @@ RENAME TABLE t1 TO t1_bak, t1_new TO t1;
 DROP TABLE t1_bak;
 ```
 
-On MySQL Community Edition 5.7, if instance stability is particularly important, we recommend using `DISCARD TABLESPACE` before dropping the original table. First create a hard link to its tablespace file.
+If you are using a MySQL 5.7 build that lacks these optimizations, we recommend using `DISCARD TABLESPACE` before dropping the original table. First create a hard link to its tablespace file.
 
 ```shell
 ln t1_bak.ibd hard_link_t1_bak.ibd
