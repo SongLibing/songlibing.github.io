@@ -38,8 +38,8 @@
       <text x="252" y="475">持久化 Binlog（fsync）</text>
       <text x="252" y="620">提交引擎事务，更新 GTID 状态</text>
     </g>
-    <path d="M431 184 H436 A4 4 0 0 1 440 188 V243 Q440 252 458 259
-             Q440 266 440 275 V330 A4 4 0 0 1 436 334 H431"
+    <path d="M431 184 H436 A4 4 0 0 1 440 188 V250 Q440 255 450 259
+             Q440 263 440 268 V330 A4 4 0 0 1 436 334 H431"
           fill="none" stroke="#315d8c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
     <g fill="#244f7c" font-size="16">
       <text x="466" y="253" font-weight="700">并发瓶颈 · Flush 串行</text>
