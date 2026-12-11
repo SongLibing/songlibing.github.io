@@ -2,8 +2,8 @@
   <title id="title">传统 Binlog Group Commit 的并发瓶颈</title>
   <desc id="desc">时间从上到下。Flush 阶段只有一个组的 leader 持有 LOCK_log，后续提交组必须等待。</desc>
   <defs>
-    <marker id="arrow" markerWidth="5" markerHeight="5" refX="5" refY="2.5" orient="auto">
-      <path d="M0 0 L5 2.5 L0 5 Z" fill="#52657c"/>
+    <marker id="arrow" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" viewBox="0 0 10 10" refX="3" refY="5" orient="auto">
+      <path d="M1 1 L9 5 L1 9 Z" fill="#52657c"/>
     </marker>
   </defs>
   <rect width="720" height="690" rx="18" fill="#fff"/>
@@ -19,11 +19,11 @@
       <text x="94" y="571">Commit</text>
     </g>
     <g fill="none" stroke="#52657c" stroke-width="2" marker-end="url(#arrow)">
-      <path d="M43 149 V636"/>
-      <path d="M252 213 V247"/>
-      <path d="M252 282 V316"/>
-      <path d="M365 350 V442"/>
-      <path d="M365 492 V587"/>
+      <path d="M43 149 V630"/>
+      <path d="M252 213 V241"/>
+      <path d="M252 282 V310"/>
+      <path d="M365 350 V436"/>
+      <path d="M365 492 V581"/>
     </g>
     <text x="31" y="137" font-size="13" fill="#52657c">时间</text>
     <g stroke-width="1.5">
