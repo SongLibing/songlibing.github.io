@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 650" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 700" role="img" aria-labelledby="title desc">
 <title id="title">Binlog Parallel Flush 提交流程</title>
 <desc id="desc">多个提交组依次预留文件区间，再并行填充 Binlog Buffer。后台线程按序写入并持久化 Binlog，提交组等待对应的进度后提交。</desc>
-<rect width="920" height="650" rx="16" fill="#fff"/>
+<rect width="920" height="700" rx="16" fill="#fff"/>
 <g font-family="Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif" fill="#182c45">
 <rect x="24" y="22" width="552" height="52" rx="8" fill="#f3f6fa" stroke="#bdcadb"/>
 <text x="300" y="53" text-anchor="middle" font-size="15" fill="#182c45" font-weight="700">Flush 队列组成提交组</text>
@@ -19,10 +19,10 @@
 <text x="112" y="316" text-anchor="middle" font-size="15" fill="#182c45">Redo 就绪后发布</text>
 <polyline points="112,355 112,434" fill="none" stroke="#32659b" stroke-width="1.6"/>
 <polygon points="112,439 109,433 115,433" fill="#32659b"/>
-<polyline points="112,518 112,553" fill="none" stroke="#32659b" stroke-width="1.6"/>
-<polygon points="112,558 109,552 115,552" fill="#32659b"/>
-<rect x="25" y="560" width="174" height="57" rx="8" fill="#eaf2fc" stroke="#32659b"/>
-<text x="112" y="593" text-anchor="middle" font-size="15" fill="#182c45" font-weight="700">A 组提交引擎事务</text>
+<polyline points="112,598 112,625" fill="none" stroke="#32659b" stroke-width="1.6"/>
+<polygon points="112,630 109,624 115,624" fill="#32659b"/>
+<rect x="25" y="632" width="174" height="57" rx="8" fill="#eaf2fc" stroke="#32659b"/>
+<text x="112" y="665" text-anchor="middle" font-size="15" fill="#182c45" font-weight="700">A 组提交引擎事务</text>
 <polyline points="300,178 300,202" fill="none" stroke="#257365" stroke-width="1.6"/>
 <polygon points="300,207 297,201 303,201" fill="#257365"/>
 <text x="300" y="228" text-anchor="middle" font-size="15" fill="#257365" font-weight="700">B 组</text>
@@ -32,10 +32,10 @@
 <text x="300" y="316" text-anchor="middle" font-size="15" fill="#182c45">Redo 就绪后发布</text>
 <polyline points="300,355 300,434" fill="none" stroke="#257365" stroke-width="1.6"/>
 <polygon points="300,439 297,433 303,433" fill="#257365"/>
-<polyline points="300,518 300,553" fill="none" stroke="#257365" stroke-width="1.6"/>
-<polygon points="300,558 297,552 303,552" fill="#257365"/>
-<rect x="213" y="560" width="174" height="57" rx="8" fill="#e8f5f1" stroke="#257365"/>
-<text x="300" y="593" text-anchor="middle" font-size="15" fill="#182c45" font-weight="700">B 组提交引擎事务</text>
+<polyline points="300,598 300,625" fill="none" stroke="#257365" stroke-width="1.6"/>
+<polygon points="300,630 297,624 303,624" fill="#257365"/>
+<rect x="213" y="632" width="174" height="57" rx="8" fill="#e8f5f1" stroke="#257365"/>
+<text x="300" y="665" text-anchor="middle" font-size="15" fill="#182c45" font-weight="700">B 组提交引擎事务</text>
 <polyline points="488,178 488,202" fill="none" stroke="#96602d" stroke-width="1.6"/>
 <polygon points="488,207 485,201 491,201" fill="#96602d"/>
 <text x="488" y="228" text-anchor="middle" font-size="15" fill="#96602d" font-weight="700">C 组</text>
@@ -45,10 +45,10 @@
 <text x="488" y="316" text-anchor="middle" font-size="15" fill="#182c45">Redo 就绪后发布</text>
 <polyline points="488,355 488,434" fill="none" stroke="#96602d" stroke-width="1.6"/>
 <polygon points="488,439 485,433 491,433" fill="#96602d"/>
-<polyline points="488,518 488,553" fill="none" stroke="#96602d" stroke-width="1.6"/>
-<polygon points="488,558 485,552 491,552" fill="#96602d"/>
-<rect x="401" y="560" width="174" height="57" rx="8" fill="#fbf1e7" stroke="#96602d"/>
-<text x="488" y="593" text-anchor="middle" font-size="15" fill="#182c45" font-weight="700">C 组提交引擎事务</text>
+<polyline points="488,598 488,625" fill="none" stroke="#96602d" stroke-width="1.6"/>
+<polygon points="488,630 485,624 491,624" fill="#96602d"/>
+<rect x="401" y="632" width="174" height="57" rx="8" fill="#fbf1e7" stroke="#96602d"/>
+<text x="488" y="665" text-anchor="middle" font-size="15" fill="#182c45" font-weight="700">C 组提交引擎事务</text>
 <circle cx="112" cy="366" r="2.7" fill="#32659b"/>
 <polyline points="112,366 599,366" fill="none" stroke="#32659b" stroke-width="1.6"/>
 <polygon points="604,366 598,369 598,363" fill="#32659b"/>
@@ -78,12 +78,32 @@
 <rect x="606" y="551" width="289" height="66" rx="8" fill="#eef4fb" stroke="#87a7c9"/>
 <text x="750" y="577" text-anchor="middle" font-size="15" fill="#182c45" font-weight="700">后台同步线程</text>
 <text x="750" y="600" text-anchor="middle" font-size="15" fill="#182c45">持久化 Binlog（fsync）</text>
-<rect x="24" y="441" width="552" height="77" rx="8" fill="#f3f6fa" stroke="#bdcadb"/>
-<text x="300" y="468" text-anchor="middle" font-size="15" fill="#182c45" font-weight="700">各组等待自己的进度</text>
-<text x="300" y="493" text-anchor="middle" font-size="14" fill="#182c45">sync_binlog = 1 等待持久化，否则等待写入</text>
-<polyline points="606,473 583,473" fill="none" stroke="#52657c" stroke-width="1.6"/>
-<polygon points="578,473 584,470 584,476" fill="#52657c"/>
-<polyline points="606,584 591,584 591,496 583,496" fill="none" stroke="#52657c" stroke-width="1.6"/>
-<polygon points="578,496 584,493 584,499" fill="#52657c"/>
+<rect x="25" y="441" width="174" height="157" rx="8" fill="#eaf2fc" stroke="#32659b"/>
+<text x="112" y="477" text-anchor="middle" font-size="15" font-weight="700">A 组等待进度</text>
+<text x="112" y="515" text-anchor="middle" font-size="14">sync_binlog = 1</text>
+<text x="112" y="538" text-anchor="middle" font-size="14">等待持久化</text>
+<text x="112" y="573" text-anchor="middle" font-size="14">否则等待写入</text>
+<rect x="213" y="441" width="174" height="157" rx="8" fill="#e8f5f1" stroke="#257365"/>
+<text x="300" y="477" text-anchor="middle" font-size="15" font-weight="700">B 组等待进度</text>
+<text x="300" y="515" text-anchor="middle" font-size="14">sync_binlog = 1</text>
+<text x="300" y="538" text-anchor="middle" font-size="14">等待持久化</text>
+<text x="300" y="573" text-anchor="middle" font-size="14">否则等待写入</text>
+<rect x="401" y="441" width="174" height="157" rx="8" fill="#fbf1e7" stroke="#96602d"/>
+<text x="488" y="477" text-anchor="middle" font-size="15" font-weight="700">C 组等待进度</text>
+<text x="488" y="515" text-anchor="middle" font-size="14">sync_binlog = 1</text>
+<text x="488" y="538" text-anchor="middle" font-size="14">等待持久化</text>
+<text x="488" y="573" text-anchor="middle" font-size="14">否则等待写入</text>
+<path d="M606 473 H582" fill="none" stroke="#52657c" stroke-width="1.6"/>
+<polygon points="577,473 583,470 583,476" fill="#52657c"/>
+<path d="M401 473 H394" fill="none" stroke="#52657c" stroke-width="1.6"/>
+<polygon points="389,473 395,470 395,476" fill="#52657c"/>
+<path d="M213 473 H206" fill="none" stroke="#52657c" stroke-width="1.6"/>
+<polygon points="201,473 207,470 207,476" fill="#52657c"/>
+<path d="M606 584 H582" fill="none" stroke="#52657c" stroke-width="1.6"/>
+<polygon points="577,584 583,581 583,587" fill="#52657c"/>
+<path d="M401 584 H394" fill="none" stroke="#52657c" stroke-width="1.6"/>
+<polygon points="389,584 395,581 395,587" fill="#52657c"/>
+<path d="M213 584 H206" fill="none" stroke="#52657c" stroke-width="1.6"/>
+<polygon points="201,584 207,581 207,587" fill="#52657c"/>
 </g>
 </svg>
