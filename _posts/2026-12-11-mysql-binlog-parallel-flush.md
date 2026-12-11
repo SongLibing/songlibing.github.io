@@ -56,15 +56,7 @@ Flush Prepare 完成后，走 Buffer 路径的提交组释放 `LOCK_log`。每�
 
 在高可靠模式下，只有 Redo Log 中的 prepare 状态持久化后，才能标记就绪。如果提前标记，后台线程就可能先将 Binlog 持久化。此时发生崩溃，恢复时可能出现 Binlog 已记录事务，但 InnoDB 缺少对应的 prepare 状态，导致 Binlog 和 InnoDB 数据不一致。
 
-### Binlog Buffer
-
-Binlog Buffer 是一个由多个提交组共享的环形 Buffer。各组 leader 将 Binlog Events 填入各自的区间，后台写线程按文件顺序把数据写入 Binlog 文件。
-
-- **按文件位置定位。** Flush Prepare 预留的是 Binlog 文件区间。文件位置对 Buffer 容量 `C` 取模，得到对应的 Buffer 偏移。各组写入自己的区间，可以并行填充。
-- **写入文件后复用空间。** `flushed_pos` 是后台写线程已经写到的文件位置。只有当组的结束位置满足 `end <= flushed_pos + C` 时，leader 才能开始填充整组数据。这个条件防止 Buffer 回绕时覆盖尚未写入文件的数据。
-- **等待空间时释放锁。** 普通提交组预留文件区间后就释放 `LOCK_log`。如果 Buffer 空间暂时不足，leader 在锁外等待，其他组仍可进入 Flush Prepare。[设计 PR #888](https://github.com/mysql/mysql-server/pull/888)
-
-### 内存里可以乱序完成，文件里必须连续
+### 后台 Flush 和 Sync
 
 假设 A、B、C 三个组按顺序拿到了文件区间，B 和 C 先填完，A 还没准备好。
 
