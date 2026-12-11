@@ -6,6 +6,9 @@ tags: [MySQL, InnoDB, DROP TABLE, 性能优化]
 toc: true
 ---
 
+> 本文也有英文版：[English version](/posts/mysql-drop-table-optimization-en/)。
+{: .prompt-tip }
+
 以下信息是在测试一个 SQL 时，AliSQL 的 Performance Agent 功能采集的 buffer pool 相关的监控信息。你能从这些监控信息看出是什么样的 SQL 在执行吗？
 
 ![](https://mmbiz.qpic.cn/sz_mmbiz_png/ibf4J5w9SFz6sT26TSXzbgQTWbziaOmDGpQxiaEotib6cEUKicUvOUZ0w1HvicBuSzH8totUzoQf6icwc6VPLaR5rA5ZQ/640?wx_fmt=png&from=appmsg)
