@@ -1,9 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 646" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 610" role="img" aria-labelledby="title desc">
   <title id="title">传统 Binlog Group Commit 的并发瓶颈</title>
   <desc id="desc">时间从上到下。Flush 阶段只有一个组的 leader 持有 LOCK_log，后续提交组必须等待。</desc>
-  <rect width="720" height="646" rx="18" fill="#fff"/>
-  <g transform="translate(0 -44)" font-family="Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif" fill="#17283f">
-    <text x="28" y="74" font-size="16" fill="#52657c">同一个提交组的执行时间线</text>
+  <rect width="720" height="610" rx="18" fill="#fff"/>
+  <g transform="translate(0 -80)" font-family="Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif" fill="#17283f">
     <rect x="74" y="103" width="356" height="270" rx="12" fill="#eef4fb" stroke="#a1b7d0"/>
     <rect x="74" y="395" width="356" height="123" rx="12" fill="#f7f9fc" stroke="#c4cede"/>
     <rect x="74" y="541" width="356" height="123" rx="12" fill="#f7f9fc" stroke="#c4cede"/>
