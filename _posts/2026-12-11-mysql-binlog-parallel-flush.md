@@ -52,7 +52,9 @@ Flush 阶段的 leader 持有 `LOCK_log`，逐个处理组内事务的 Binlog Ca
 
 Flush Prepare 完成后，走 Buffer 路径的提交组释放 `LOCK_log`。每个组的 leader 等到自己的区间可用，就把组内各事务的 Binlog Cache 写入 Binlog Buffer。各组使用互不重叠的区间，可以同时填充。
 
-整组 Binlog Events 写入 Buffer 且引擎日志达到当前配置要求的准备条件后，leader 将该组标记为就绪，并通知后台写线程。各组完成的先后顺序可以不同于预留文件区间的顺序。
+整组 Binlog Events 写入 Buffer、Redo Log 持久化之后，leader 才将该组标记为就绪，并通知后台写线程。各组完成的先后顺序可以不同于预留文件区间的顺序。
+
+在高可靠模式下，只有 Redo Log 中的 prepare 状态持久化后，才能标记就绪。如果提前标记，后台线程就可能先将 Binlog 持久化。此时发生崩溃，恢复时可能出现 Binlog 已记录事务，但 InnoDB 缺少对应的 prepare 状态，导致 Binlog 和 InnoDB 数据不一致。
 
 ### Binlog Buffer
 
