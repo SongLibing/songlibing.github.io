@@ -99,7 +99,7 @@ A 就绪后        [ A           | B           | C ] → 顺序写入文件
 | `sync_binlog` | `1` |
 | `innodb_flush_log_at_trx_commit` | `1` |
 | `binlog_order_commits` | `OFF` |
-| `hwm` | `0` |
+| `innodb_log_spin_cpu_pct_hwm` | `0` |
 
 ### 吞吐量对比
 
