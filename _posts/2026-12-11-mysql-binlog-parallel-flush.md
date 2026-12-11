@@ -68,15 +68,12 @@ Flush Prepare 完成后，走 Buffer 路径的提交组释放 `LOCK_log`。每�
 
 这个例子也说明了并行刷写的一个限制。队首的组迟迟不能就绪时，后续组即使已经填完也得等着。写入位置不前进，环形 Buffer 就无法回收空间，更多 leader 会在 Buffer 前等待。
 
-### 写入、持久化和引擎提交是三个不同的进度
+后台 Sync 线程负责持久化已经写入 Binlog 文件的数据。一次 `fsync` 可以覆盖多个已写入的提交组。持久化完成后，Sync 线程推进已持久化的位置，并唤醒等待持久化的组。
 
-**写入文件。** 写线程推进已写入的位置，并释放相应的 Buffer 空间。此时文件内容可能仍在操作系统缓存里。
+- `sync_binlog=1` 时，后台写线程写完需要等待持久化的组后，通知 Sync 线程。Sync 线程完成 `fsync` 后，才将对应的结束位置发布给 Binlog dump 线程。
+- `sync_binlog=N`（`N > 1`）时，后台 Sync 线程在累计写入 `N` 个提交组或达到 `sync_binlog_interval` 时触发，以先达到的条件为准。`sync_binlog=0` 时只按时间触发。这两种配置下，提交组只等待写入文件。
 
-**同步到磁盘。** 独立的同步线程执行 `fsync`。当 `sync_binlog=1` 时，提交组等待同步完成，供 dump 线程读取的 Binlog 结束位置也在同步完成后推进。设计允许一次 `fsync` 覆盖多个已写入的组。组在 Flush Prepare 时记录是否需要等待同步，运行时修改 `sync_binlog` 不会改变这个组已经选定的等待条件。
-
-**提交引擎事务。** 等待条件满足之后，leader 才推进组内事务的引擎提交。启用 `binlog_order_commits` 时，仍复用有序 Commit 阶段。关闭它时，不同组可以并行提交，引擎完成事务的顺序可以不同于 Binlog 文件顺序。文件中的 Binlog Events、GTID 和依赖关系早在 Flush Prepare 时就已经确定下来。
-
-对于 `sync_binlog=N`（`N > 1`），设计让提交组等待写入，由后台线程按组数或 `sync_binlog_interval` 触发同步。`sync_binlog=0` 也引入按时间触发的后台同步。间隔从上次同步完成后计算，实际时间还受 I/O 耗时和线程调度影响。按时间触发同步并不等同于每次提交都已持久化。[设计 PR #888](https://github.com/mysql/mysql-server/pull/888)
+提交组在 Flush Prepare 阶段记录是否等待持久化。运行时修改 `sync_binlog` 时，已经进入提交流程的组继续使用原来的等待条件。[设计 PR #888](https://github.com/mysql/mysql-server/pull/888)
 
 ## 性能效果
 
