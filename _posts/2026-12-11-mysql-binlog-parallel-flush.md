@@ -86,7 +86,7 @@ Flush Prepare 完成后，走 Buffer 路径的提交组释放 `LOCK_log`。每�
 
 ### 环境信息
 
-| 项目 | 基准 | 对比 1 |
+| 项目 | 基准 | Binlog Parallel Flush |
 | --- | --- | --- |
 | 检测版本 | `26.10.0-alios7-source-rpm` | `26.10.0-alios7-source-rpm` |
 | 实例规格 | 64 核 / 256 GB | 64 核 / 256 GB |
@@ -107,8 +107,8 @@ Flush Prepare 完成后，走 Buffer 路径的提交组释放 `LOCK_log`。每�
 
 ### QPS 对比
 
-![oltp_update_non_index 分组柱状图，对比基准和对比 1 在 1 至 1024 线程下的 QPS。](/assets/img/binlog-parallel-flush-throughput.svg)
+![oltp_update_non_index 分组柱状图，对比基准和Binlog Parallel Flush 在 1 至 1024 线程下的 QPS。](/assets/img/binlog-parallel-flush-throughput.svg)
 
-**高并发时，QPS 显著提升。** 多个提交组可以同时填充 Binlog Buffer，缓解 Flush 阶段串行执行的瓶颈。与基准相比，128 线程时 QPS 提升 59.46%，512 线程时提升 82.02%。1024 线程时，基准 QPS 回落，而对比 1 仍接近其在 512 线程时的峰值，相对基准提升 123.75%。
+**高并发时，QPS 显著提升。** 多个提交组可以同时填充 Binlog Buffer，缓解 Flush 阶段串行执行的瓶颈。与基准相比，128 线程时 QPS 提升 59.46%，512 线程时提升 82.02%。1024 线程时，基准 QPS 回落，而Binlog Parallel Flush 仍接近其在 512 线程时的峰值，相对基准提升 123.75%。
 
-**低并发时，收益有限。** 同时推进的事务较少，多个提交组并行填充 Buffer 和合并持久化的机会也少。单线程下，对比 1 的 QPS 下降 1.69%，8 线程时提升 12.56%。单线程下的差异可能与后台线程之间的交接和唤醒有关，现有数据无法确定具体原因。
+**低并发时，收益有限。** 同时推进的事务较少，多个提交组并行填充 Buffer 和合并持久化的机会也少。单线程下，Binlog Parallel Flush 的 QPS 下降 1.69%，8 线程时提升 12.56%。单线程下的差异可能与后台线程之间的交接和唤醒有关，现有数据无法确定具体原因。
