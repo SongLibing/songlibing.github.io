@@ -116,7 +116,7 @@ Some other operations that access the dictionary are:
 - Reading table metadata through `INFORMATION_SCHEMA`.
 - Allocating a value from the global `row_id` counter for the InnoDB-generated row ID of a table without a suitable key.
 
-Many operations need this mutex, so reducing how long `DROP TABLE` holds it reduces the impact across the instance. In MySQL 5.7, `DROP TABLE` acquires `dict_sys::mutex`, removes the table's dictionary metadata, drops every index including the clustered index, deletes the `.ibd` file, and then releases the mutex.
+Many operations need this mutex, so reducing the time `DROP TABLE` holds it reduces the impact across the instance. In MySQL 5.7, `DROP TABLE` acquires `dict_sys::mutex`, removes the table's dictionary metadata, drops every index including the clustered index, deletes the `.ibd` file, and then releases the mutex.
 
 ## Optimizing Adaptive Hash Index Cleanup
 
