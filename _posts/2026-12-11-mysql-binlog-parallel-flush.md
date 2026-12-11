@@ -44,7 +44,7 @@ Flush 阶段的 leader 持有 `LOCK_log`，逐个处理组内事务的 Binlog Ca
 
 ### 给每个提交组预留一个文件区间
 
-设计继续使用现有的 Flush 队列组队。Leader 取得 `LOCK_log` 后，为组内事务分配自动 GTID，计算逻辑时间戳和依赖信息，再根据 Binlog Events 的实际编码长度给整组预留一段连续的文件区间。这个区间也决定 Binlog Event Header 里的 `end_log_pos`。
+设计继续使用现有的 Flush 队列组队。Leader 取得 `LOCK_log` 后，为组内事务分配自动 GTID，计算逻辑时间戳和依赖信息，再根据 Binlog Events 的实际长度给整组预留一段连续的文件区间。这个区间也决定 Binlog Event Header 里的 `end_log_pos`。
 
 精确计算长度是并行的前提。例如 GTID Event 中采用变长编码的字段在跨过编码边界时会变长。如果预留时少算了一个字节，后续组的起点就会落在前一组的数据里。
 
