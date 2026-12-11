@@ -1,7 +1,7 @@
 ---
 title: 'MySQL DROP TABLE: Performance Problems and Optimizations'
 description: How dropping an InnoDB table can block writes across a MySQL instance, and how AliSQL and MySQL 8.0 reduce the impact.
-date: 2026-04-10 14:56:21 +0800
+date: 2026-12-11 14:56:21 +0800
 categories: [Database, MySQL]
 tags: [MySQL, InnoDB, DROP TABLE, Performance Optimization]
 toc: true
