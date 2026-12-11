@@ -38,7 +38,7 @@
       <text x="252" y="475">持久化 Binlog（fsync）</text>
       <text x="252" y="620">提交引擎事务，更新 GTID 状态</text>
     </g>
-    <path d="M431 184 C441 184 435 251 444 259 C435 267 441 334 431 334"
+    <path d="M431 184 H435 A9 9 0 0 1 444 193 V325 A9 9 0 0 1 435 334 H431"
           fill="none" stroke="#315d8c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
     <path d="M444 259 H458" fill="none" stroke="#315d8c" stroke-width="2" stroke-linecap="round"/>
     <g fill="#244f7c" font-size="16">
