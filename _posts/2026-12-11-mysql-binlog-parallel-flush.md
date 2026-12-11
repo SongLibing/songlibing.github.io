@@ -56,6 +56,8 @@ Flush Prepare 完成后，走 Buffer 路径的提交组释放 `LOCK_log`。每�
 
 在高可靠模式下，只有 Redo Log 中的 prepare 状态持久化后，才能标记就绪。如果提前标记，后台线程就可能先将 Binlog 持久化。此时发生崩溃，恢复时可能出现 Binlog 已记录事务，但 InnoDB 缺少对应的 prepare 状态，导致 Binlog 和 InnoDB 数据不一致。
 
+通知后台写线程后，leader 开始等待本组的 Binlog Events。若 `sync_binlog=1`，等待这些 Binlog Events 持久化，否则只等待它们写入 Binlog 文件。
+
 ### 后台 Flush 和 Sync
 
 假设 A、B、C 三个组按顺序拿到了文件区间，B 和 C 先填完，A 还没准备好。
