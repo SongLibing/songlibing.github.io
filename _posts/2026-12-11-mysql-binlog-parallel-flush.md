@@ -78,7 +78,7 @@ Flush Prepare 完成后，走 Buffer 路径的提交组释放 `LOCK_log`。每�
 提交组达到自己的等待条件后，leader 推进组内事务的引擎提交。提交阶段还要更新 GTID 状态、执行 `after_commit` hook，并唤醒组内的 follower。不同组是否可以并行提交，取决于是否要求按 Binlog 顺序提交。
 
 - **`binlog_order_commits=ON`。** 各组按 Binlog 顺序进入 Commit 阶段队列，由该阶段的 leader 在 `LOCK_commit` 下按队列顺序提交。后面的组即使先满足了等待条件，也要等前面的组进入 Commit 阶段。
-- **`binlog_order_commits=OFF`。** 在没有其他有序提交要求时，各组的 leader 在满足等待条件后即可提交本组，不同组可以并行提交。引擎提交顺序可以与 Binlog 文件中的顺序不同，Binlog 文件仍按 Flush Prepare 阶段确定的顺序写入。[设计 PR #888](https://github.com/mysql/mysql-server/pull/888)
+- **`binlog_order_commits=OFF`。** 在没有其他有序提交要求时，各组的 leader 在满足等待条件后即可提交本组，不同组可以并行提交。引擎提交顺序可以与 Binlog 文件中的顺序不同，Binlog 文件仍按 Flush Prepare 阶段确定的顺序写入。
 
 ## 性能效果
 
