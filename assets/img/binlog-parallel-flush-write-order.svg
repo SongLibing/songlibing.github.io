@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 318" role="img" aria-labelledby="title desc">
+  <title id="title">后台 Flush 按文件顺序写入就绪的提交组</title>
+  <desc id="desc">A、B、C 依次占用连续的 Binlog 文件区间。B 和 C 先就绪时，写线程停在 A 的起点。A 就绪后，写线程可以将 A、B、C 按序写入文件。</desc>
+  <rect width="680" height="318" rx="12" fill="#fff"/>
+  <g font-family="Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif" fill="#182c45">
+    <text x="28" y="29" font-size="15" font-weight="700">B、C 先就绪</text>
+    <path d="M153 51 H646" stroke="#52657c" stroke-width="1.5"/>
+    <path d="M646 48 L652 51 L646 54 Z" fill="#52657c"/>
+    <text x="28" y="56" font-size="12" fill="#52657c">文件位置顺序</text>
+
+    <rect x="153" y="67" width="166" height="53" fill="#f1f3f6"/>
+    <rect x="319" y="67" width="166" height="53" fill="#e6f4ef"/>
+    <rect x="485" y="67" width="166" height="53" fill="#e6f4ef"/>
+    <rect x="153" y="67" width="498" height="53" fill="none" stroke="#8ba0b7"/>
+    <path d="M319 67 V120 M485 67 V120" stroke="#8ba0b7"/>
+    <text x="236" y="99" text-anchor="middle" font-size="14">A · 未就绪</text>
+    <text x="402" y="99" text-anchor="middle" font-size="14">B · 就绪</text>
+    <text x="568" y="99" text-anchor="middle" font-size="14">C · 就绪</text>
+    <path d="M153 143 V127" stroke="#52657c" stroke-width="1.5"/>
+    <path d="M150 127 L153 121 L156 127 Z" fill="#52657c"/>
+    <text x="165" y="142" font-size="13" fill="#52657c">后台写线程停在 A 的起点</text>
+
+    <path d="M402 153 V178" stroke="#52657c" stroke-width="1.5"/>
+    <path d="M399 178 L402 184 L405 178 Z" fill="#52657c"/>
+    <text x="414" y="173" font-size="13" fill="#52657c">A 就绪</text>
+    <text x="28" y="209" font-size="15" font-weight="700">A、B、C 连续就绪</text>
+
+    <rect x="153" y="220" width="498" height="53" fill="#e6f4ef" stroke="#8ba0b7"/>
+    <path d="M319 220 V273 M485 220 V273" stroke="#8ba0b7"/>
+    <text x="236" y="252" text-anchor="middle" font-size="14">A · 就绪</text>
+    <text x="402" y="252" text-anchor="middle" font-size="14">B · 就绪</text>
+    <text x="568" y="252" text-anchor="middle" font-size="14">C · 就绪</text>
+    <text x="402" y="298" text-anchor="middle" font-size="13" fill="#257365">后台写线程按 A → B → C 的顺序写入 Binlog 文件</text>
+  </g>
+</svg>

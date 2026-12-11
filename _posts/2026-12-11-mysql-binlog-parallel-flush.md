@@ -62,13 +62,7 @@ Flush Prepare 完成后，走 Buffer 路径的提交组释放 `LOCK_log`。每�
 
 假设 A、B、C 三个组按顺序拿到了文件区间，B 和 C 先填完，A 还没准备好。
 
-```text
-文件位置顺序    A              B              C
-组是否就绪      等待           就绪           就绪
-后台写线程      停在 A 的起点
-
-A 就绪后        [ A           | B           | C ] → 顺序写入文件
-```
+![A 尚未就绪时，后台写线程停在 A 的起点。A 就绪后，后台写线程按 A、B、C 的顺序写入 Binlog 文件。](/assets/img/binlog-parallel-flush-write-order.svg)
 
 后台写线程从上次写入的位置开始，找到最长的一段连续就绪区间，将其写入 Binlog 文件。一旦遇到缺口就停止。这样，写线程可以合并多组数据，复制线程也只会看到完整的 Binlog 前缀。
 
