@@ -15,7 +15,7 @@ MySQL 8.0 对 InnoDB 的写入路径做了多项并行化优化。Redo Log 改�
 BGC 有两个主要瓶颈。
 
 1. **Flush 阶段串行，限制高并发吞吐。** BGC 的设计中，每个阶段都要串行执行。当一个组进入 Flush 阶段时，其他组必须等待才能进入该阶段，严重限制了并发度。在高并发场景下，性能严重受限。
-2. **两次同步 I/O 串联，增加提交延迟。** 在 `innodb_flush_log_at_trx_commit=1`、`sync_binlog=1` 时，同一个提交组要先持久化 Redo，再持久化 Binlog 文件。组提交可以让多个事务分摊 I/O，但单组仍需等待这两次同步。
+2. **两次同步 I/O 串联，增加提交延迟。** 在高可靠模式（`innodb_flush_log_at_trx_commit=1`、`sync_binlog=1`）下，同一个提交组要先持久化 Redo，再持久化 Binlog 文件，需要两次同步 I/O。高并发时，组内事务较多，可以合并 I/O 来提高性能。低并发时，组内事务较少，I/O 合并效果有限，性能严重受限。
 
 AliSQL 的 Binlog in Redo 提交路径结合了两项优化。多个组通过共享 Buffer 并行准备 Binlog，缓解 Flush 阶段的串行瓶颈。Binlog Events与事务的 prepare 记录一起持久化到 InnoDB Redo，Binlog 文件的同步交给后台线程。Binlog in Redo 在 RDS 8.0 和 RDS 8.4 上均默认开启。详情请参考官网文档：[Binlog In Redo](https://help.aliyun.com/zh/rds/apsaradb-rds-for-mysql/binlog-in-redo)。
 
