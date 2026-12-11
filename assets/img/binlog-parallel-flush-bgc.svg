@@ -1,43 +1,55 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 468" role="img" aria-labelledby="title desc">
-<title id="title">传统 Binlog Group Commit 的两个瓶颈</title>
-<desc id="desc">Flush 阶段只有一个 leader 持有 LOCK_log。双 1 配置下，组先同步 Redo，再同步 Binlog 文件，然后提交引擎事务。</desc>
-<defs>
-  <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#52657c"/></marker>
-</defs>
-<rect width="1000" height="468" rx="18" fill="#fff"/>
-<g font-family="Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif" fill="#17283f">
-  <text x="30" y="47" font-size="28" font-weight="700">传统 Binlog Group Commit</text>
-  <text x="30" y="80" font-size="17" fill="#52657c">同一个提交组的执行顺序（双 1 配置）</text>
-  <rect x="30" y="112" width="482" height="178" rx="12" fill="#eef4fb" stroke="#a1b7d0"/>
-  <rect x="530" y="112" width="220" height="178" rx="12" fill="#f7f9fc" stroke="#c4cede"/>
-  <rect x="768" y="112" width="202" height="178" rx="12" fill="#f7f9fc" stroke="#c4cede"/>
-  <g font-size="21" font-weight="700">
-    <text x="50" y="148">Flush · LOCK_log</text>
-    <text x="550" y="148">Sync · LOCK_sync</text>
-    <text x="788" y="148">Commit</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 660" role="img" aria-labelledby="title desc">
+  <title id="title">传统 Binlog Group Commit 的两个瓶颈</title>
+  <desc id="desc">时间从上到下。Flush 阶段只有一个 leader 持有 LOCK_log。双 1 配置下，提交组先同步 Redo，再同步 Binlog，最后提交引擎事务。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0 0 L8 4 L0 8 Z" fill="#52657c"/>
+    </marker>
+  </defs>
+  <rect width="720" height="660" rx="18" fill="#fff"/>
+  <g font-family="Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif" fill="#17283f">
+    <text x="28" y="43" font-size="27" font-weight="700">传统 Binlog Group Commit</text>
+    <text x="28" y="74" font-size="16" fill="#52657c">同一个提交组的执行时间线（双 1 配置）</text>
+    <rect x="74" y="103" width="356" height="240" rx="12" fill="#eef4fb" stroke="#a1b7d0"/>
+    <rect x="74" y="365" width="356" height="123" rx="12" fill="#f7f9fc" stroke="#c4cede"/>
+    <rect x="74" y="511" width="356" height="123" rx="12" fill="#f7f9fc" stroke="#c4cede"/>
+    <g font-size="19" font-weight="700">
+      <text x="94" y="135">Flush · LOCK_log</text>
+      <text x="94" y="395">Sync · LOCK_sync</text>
+      <text x="94" y="541">Commit</text>
+    </g>
+    <g fill="none" stroke="#52657c" stroke-width="2" marker-end="url(#arrow)">
+      <path d="M43 149 V606"/>
+      <path d="M252 226 V247"/>
+      <path d="M365 320 V410"/>
+      <path d="M365 462 V555"/>
+    </g>
+    <text x="31" y="137" font-size="13" fill="#52657c">时间</text>
+    <g stroke-width="1.5">
+      <rect x="94" y="155" width="316" height="71" rx="8" fill="#fff1e8" stroke="#c75e29"/>
+      <rect x="94" y="251" width="316" height="69" rx="8" fill="#fff" stroke="#a1b7d0"/>
+      <rect x="94" y="414" width="316" height="48" rx="8" fill="#fff1e8" stroke="#c75e29"/>
+      <rect x="94" y="559" width="316" height="48" rx="8" fill="#fff" stroke="#a1b7d0"/>
+    </g>
+    <g text-anchor="middle" font-size="17" font-weight="600">
+      <text x="252" y="184" fill="#933e18">同步 Redo</text>
+      <text x="252" y="208" fill="#933e18">持久化 prepare 记录</text>
+      <text x="252" y="278">分配 GTID、处理 Binlog Cache</text>
+      <text x="252" y="303">写入 Binlog 文件</text>
+      <text x="252" y="445" fill="#933e18">同步 Binlog（fsync）</text>
+      <text x="252" y="590">提交引擎事务，更新 GTID 状态</text>
+    </g>
+    <path d="M430 112 H447 V335 H430 M447 219 H469" fill="none" stroke="#315d8c" stroke-width="2"/>
+    <g fill="#244f7c" font-size="16">
+      <text x="478" y="213" font-weight="700">瓶颈一 · Flush 串行</text>
+      <text x="478" y="239">一个组持有 LOCK_log</text>
+      <text x="478" y="265">后续组必须等待</text>
+    </g>
+    <path d="M410 186 H459 V438 H410 M459 390 H469" fill="none" stroke="#c75e29" stroke-width="2" stroke-dasharray="5 4"/>
+    <g fill="#933e18" font-size="16">
+      <text x="478" y="386" font-weight="700">瓶颈二 · 两次同步 I/O</text>
+      <text x="478" y="412">同一个组先同步 Redo</text>
+      <text x="478" y="438">再同步 Binlog</text>
+    </g>
   </g>
-  <g stroke="#52657c" stroke-width="2" marker-end="url(#arrow)">
-    <path d="M224 222 H256"/><path d="M492 222 H546"/><path d="M730 222 H784"/>
-  </g>
-  <g stroke-width="1.5">
-    <rect x="50" y="186" width="174" height="72" rx="8" fill="#fff1e8" stroke="#c75e29"/>
-    <rect x="260" y="186" width="232" height="72" rx="8" fill="#fff" stroke="#a1b7d0"/>
-    <rect x="550" y="186" width="180" height="72" rx="8" fill="#fff1e8" stroke="#c75e29"/>
-    <rect x="788" y="186" width="162" height="72" rx="8" fill="#fff" stroke="#a1b7d0"/>
-  </g>
-  <g text-anchor="middle" font-size="17" font-weight="600">
-    <text x="137" y="215" fill="#933e18">同步 Redo</text>
-    <text x="137" y="239" fill="#933e18">持久化 prepare</text>
-    <text x="376" y="215">分配 GTID、处理 Cache</text>
-    <text x="376" y="239">写入 Binlog 文件</text>
-    <text x="640" y="215" fill="#933e18">同步 Binlog</text>
-    <text x="640" y="239" fill="#933e18">fsync</text>
-    <text x="869" y="215">提交引擎事务</text>
-    <text x="869" y="239">更新 GTID 状态</text>
-  </g>
-  <path d="M30 324 v12 h482 v-12" fill="none" stroke="#315d8c" stroke-width="2"/>
-  <text x="32" y="368" font-size="18" fill="#244f7c">瓶颈一：一个组持有 LOCK_log，后续组等待</text>
-  <path d="M137 384 v12 h503 v-12" fill="none" stroke="#c75e29" stroke-width="2"/>
-  <text x="137" y="430" font-size="18" fill="#933e18">瓶颈二：同一个组依次等待两次同步 I/O</text>
-</g>
 </svg>
