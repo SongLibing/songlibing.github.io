@@ -82,7 +82,7 @@ Flush Prepare 完成后，走 Buffer 路径的提交组释放 `LOCK_log`。每�
 
 ## 性能效果
 
-使用 sysbench `oltp_update_non_index` 比较两个 MySQL Community 26.10.0.1 构建。该负载更新非索引列。两组使用相同的实例规格、CPU 绑定和 Data 盘限额。
+使用 sysbench `oltp_update_non_index` 比较两个 MySQL Community 26.10.0.1 构建。两组使用相同的实例规格、CPU 绑定和 Data 盘限额。
 
 ### 环境信息
 
