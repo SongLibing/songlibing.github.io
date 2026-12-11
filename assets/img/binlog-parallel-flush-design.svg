@@ -60,12 +60,14 @@
 <polygon points="604,390 598,393 598,387" fill="#96602d"/>
 <rect x="606" y="340" width="289" height="72" rx="8" fill="#f3f6fa" stroke="#bdcadb"/>
 <text x="750" y="364" text-anchor="middle" font-size="15" fill="#182c45" font-weight="700">共享 Binlog 环形 Buffer</text>
-<rect x="634" y="374" width="72" height="25" rx="8" fill="#eaf2fc" stroke="#32659b"/>
-<text x="670" y="392" text-anchor="middle" font-size="14" fill="#32659b" font-weight="700">A</text>
-<rect x="714" y="374" width="72" height="25" rx="8" fill="#e8f5f1" stroke="#257365"/>
-<text x="750" y="392" text-anchor="middle" font-size="14" fill="#257365" font-weight="700">B</text>
-<rect x="794" y="374" width="72" height="25" rx="8" fill="#fbf1e7" stroke="#96602d"/>
-<text x="830" y="392" text-anchor="middle" font-size="14" fill="#96602d" font-weight="700">C</text>
+<rect x="634" y="374" width="78" height="25" fill="#eaf2fc"/>
+<rect x="712" y="374" width="78" height="25" fill="#e8f5f1"/>
+<rect x="790" y="374" width="78" height="25" fill="#fbf1e7"/>
+<rect x="634" y="374" width="234" height="25" fill="none" stroke="#87a7c9"/>
+<path d="M712 374 V399 M790 374 V399" fill="none" stroke="#87a7c9"/>
+<text x="673" y="392" text-anchor="middle" font-size="14" fill="#32659b" font-weight="700">A</text>
+<text x="751" y="392" text-anchor="middle" font-size="14" fill="#257365" font-weight="700">B</text>
+<text x="829" y="392" text-anchor="middle" font-size="14" fill="#96602d" font-weight="700">C</text>
 <polyline points="750,412 750,434" fill="none" stroke="#52657c" stroke-width="1.6"/>
 <polygon points="750,439 747,433 753,433" fill="#52657c"/>
 <rect x="606" y="441" width="289" height="64" rx="8" fill="#eef4fb" stroke="#87a7c9"/>
