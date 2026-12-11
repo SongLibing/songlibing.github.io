@@ -7,7 +7,6 @@ tags: [MySQL, InnoDB, DROP TABLE, Performance Optimization]
 toc: true
 lang: en
 hidden: true
-published: false
 ---
 
 > This article is also available in Chinese: [中文版](/posts/mysql-drop-table-optimization/). Browse [all English articles](/english/).
