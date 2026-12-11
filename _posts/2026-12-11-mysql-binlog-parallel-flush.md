@@ -10,7 +10,7 @@ published: false
 
 ## 背景
 
-MySQL 8.0 对 InnoDB 的写入路径做了多项并行化优化。Redo Log 改用支持并发填充的 Buffer，写入和刷盘交给专用后台线程。InnoDB 也将锁系统的全局互斥锁拆分为分片锁，降低访问锁队列时的竞争。随着这些热点得到缓解，开启 Binlog 的高并发写入负载中，Binlog Group Commit（BGC）成了主要瓶颈。[Redo Log 并行化（WL#10310）](https://dev.mysql.com/worklog/task/?id=10310) · [InnoDB 锁系统分片](https://dev.mysql.com/doc/relnotes/mysql/8.0/en/news-8-0-21.html) · [社区提案 #832](https://github.com/mysql/mysql-server/issues/832)
+MySQL 8.0 对 InnoDB 的写入路径做了多项并行化优化。Redo Log 改用支持并发填充的 Buffer，写入和刷盘交给专用后台线程。InnoDB 也将锁系统的全局互斥锁拆分为分片锁，降低访问锁队列时的竞争。随着这些热点得到缓解，开启 Binlog 的高并发写入负载中，Binlog Group Commit（BGC）成了主要瓶颈。
 
 BGC 有两个主要瓶颈。
 
