@@ -1,11 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 690" role="img" aria-labelledby="title desc">
   <title id="title">传统 Binlog Group Commit 的并发瓶颈</title>
   <desc id="desc">时间从上到下。Flush 阶段只有一个组的 leader 持有 LOCK_log，后续提交组必须等待。</desc>
-  <defs>
-    <marker id="arrow" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" viewBox="0 0 10 10" refX="3" refY="5" orient="auto">
-      <path d="M1 1 L9 5 L1 9 Z" fill="#52657c"/>
-    </marker>
-  </defs>
   <rect width="720" height="690" rx="18" fill="#fff"/>
   <g font-family="Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif" fill="#17283f">
     <text x="28" y="43" font-size="27" font-weight="700">传统 Binlog Group Commit</text>
@@ -18,13 +13,16 @@
       <text x="94" y="425">Sync · LOCK_sync</text>
       <text x="94" y="571">Commit</text>
     </g>
-    <g fill="none" stroke="#52657c" stroke-width="2" marker-end="url(#arrow)">
-      <path d="M43 149 V630"/>
-      <path d="M252 213 V241"/>
-      <path d="M252 282 V310"/>
-      <path d="M365 350 V436"/>
-      <path d="M365 492 V581"/>
-    </g>
+    <path d="M43 149 V631" fill="none" stroke="#52657c" stroke-width="2"/>
+    <path d="M39 630 H47 L43 636 Z" fill="#52657c"/>
+    <path d="M252 213 V242" fill="none" stroke="#52657c" stroke-width="2"/>
+    <path d="M248 241 H256 L252 247 Z" fill="#52657c"/>
+    <path d="M252 282 V311" fill="none" stroke="#52657c" stroke-width="2"/>
+    <path d="M248 310 H256 L252 316 Z" fill="#52657c"/>
+    <path d="M365 350 V437" fill="none" stroke="#52657c" stroke-width="2"/>
+    <path d="M361 436 H369 L365 442 Z" fill="#52657c"/>
+    <path d="M365 492 V582" fill="none" stroke="#52657c" stroke-width="2"/>
+    <path d="M361 581 H369 L365 587 Z" fill="#52657c"/>
     <text x="31" y="137" font-size="13" fill="#52657c">时间</text>
     <g stroke-width="1.5">
       <rect x="94" y="155" width="316" height="58" rx="8" fill="#fff" stroke="#a1b7d0"/>
