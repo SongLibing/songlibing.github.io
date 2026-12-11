@@ -1,14 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 610" role="img" aria-labelledby="title desc">
   <title id="title">传统 Binlog Group Commit 的并发瓶颈</title>
-  <desc id="desc">时间从上到下。Flush 阶段只有一个组的 leader 持有 LOCK_log，后续提交组必须等待。</desc>
+  <desc id="desc">时间从上到下。Flush 阶段串行执行，后续提交组必须等待。</desc>
   <rect width="720" height="610" rx="18" fill="#fff"/>
   <g transform="translate(0 -80)" font-family="Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif" fill="#17283f">
     <rect x="74" y="103" width="356" height="270" rx="12" fill="#eef4fb" stroke="#a1b7d0"/>
     <rect x="74" y="395" width="356" height="123" rx="12" fill="#f7f9fc" stroke="#c4cede"/>
     <rect x="74" y="541" width="356" height="123" rx="12" fill="#f7f9fc" stroke="#c4cede"/>
-    <g font-size="19" font-weight="700">
-      <text x="94" y="135">Flush · LOCK_log</text>
-      <text x="94" y="425">Sync · LOCK_sync</text>
+    <g font-size="17" font-weight="700">
+      <text x="94" y="135">Flush</text>
+      <text x="94" y="425">Sync</text>
       <text x="94" y="571">Commit</text>
     </g>
     <path d="M43 149 V631" fill="none" stroke="#52657c" stroke-width="2"/>
@@ -17,11 +17,11 @@
     <path d="M248 241 H256 L252 247 Z" fill="#52657c"/>
     <path d="M252 282 V311" fill="none" stroke="#52657c" stroke-width="2"/>
     <path d="M248 310 H256 L252 316 Z" fill="#52657c"/>
-    <path d="M365 350 V437" fill="none" stroke="#52657c" stroke-width="2"/>
-    <path d="M361 436 H369 L365 442 Z" fill="#52657c"/>
-    <path d="M365 492 V582" fill="none" stroke="#52657c" stroke-width="2"/>
-    <path d="M361 581 H369 L365 587 Z" fill="#52657c"/>
-    <text x="31" y="137" font-size="13" fill="#52657c">时间</text>
+    <path d="M252 350 V437" fill="none" stroke="#52657c" stroke-width="2"/>
+    <path d="M248 436 H256 L252 442 Z" fill="#52657c"/>
+    <path d="M252 492 V582" fill="none" stroke="#52657c" stroke-width="2"/>
+    <path d="M248 581 H256 L252 587 Z" fill="#52657c"/>
+    <text x="31" y="137" font-size="11" fill="#52657c">时间</text>
     <g stroke-width="1.5">
       <rect x="94" y="155" width="316" height="58" rx="8" fill="#fff" stroke="#a1b7d0"/>
       <rect x="94" y="249" width="316" height="33" rx="8" fill="#fff" stroke="#a1b7d0"/>
@@ -29,7 +29,7 @@
       <rect x="94" y="444" width="316" height="48" rx="8" fill="#fff" stroke="#a1b7d0"/>
       <rect x="94" y="589" width="316" height="48" rx="8" fill="#fff" stroke="#a1b7d0"/>
     </g>
-    <g text-anchor="middle" font-size="17" font-weight="600">
+    <g text-anchor="middle" font-size="15" font-weight="600">
       <text x="252" y="190">持久化 prepare 状态到 Redo</text>
       <text x="252" y="272">分配 GTID</text>
       <text x="252" y="340">Flush Binlog 到文件</text>
@@ -39,7 +39,7 @@
     <path d="M431 184 H436 A4 4 0 0 1 440 188 V250 Q440 255 450 259
              Q440 263 440 268 V330 A4 4 0 0 1 436 334 H431"
           fill="none" stroke="#315d8c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-    <g fill="#244f7c" font-size="16">
+    <g fill="#244f7c" font-size="14">
       <text x="466" y="253" font-weight="700">并发瓶颈 · Flush 串行</text>
       <text x="466" y="278">后续组必须等待</text>
     </g>
