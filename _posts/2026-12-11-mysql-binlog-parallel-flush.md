@@ -73,8 +73,6 @@ Flush Prepare 完成后，走 Buffer 路径的提交组释放 `LOCK_log`。每�
 - `sync_binlog=1` 时，后台写线程写完需要等待持久化的组后，通知 Sync 线程。Sync 线程完成 `fsync` 后，才将对应的结束位置发布给 Binlog dump 线程。
 - `sync_binlog=N`（`N > 1`）时，后台 Sync 线程在累计写入 `N` 个提交组或达到 `sync_binlog_interval` 时触发，以先达到的条件为准。`sync_binlog=0` 时只按时间触发。这两种配置下，提交组只等待写入文件。
 
-提交组在 Flush Prepare 阶段记录是否等待持久化。运行时修改 `sync_binlog` 时，已经进入提交流程的组继续使用原来的等待条件。[设计 PR #888](https://github.com/mysql/mysql-server/pull/888)
-
 ### 事务提交
 
 提交组达到自己的等待条件后，leader 推进组内事务的引擎提交。提交阶段还要更新 GTID 状态、执行 `after_commit` hook，并唤醒组内的 follower。不同组是否可以并行提交，取决于是否要求按 Binlog 顺序提交。
