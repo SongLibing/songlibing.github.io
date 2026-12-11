@@ -140,7 +140,7 @@ AliSQL moves AHI cleanup ahead of the table drop, where cleanup can run without 
 
 `DROP TABLE` holds `dict_sys::mutex` while deleting the `.ibd` file. Deletion takes longer for larger files. In my test environment, deleting a 100 GB file took about 20 seconds.
 
-AliSQL deletes large files asynchronously. If an `.ibd` file exceeds the size threshold, AliSQL first renames it to a temporary filename. A background thread then truncates it in 512 MB increments and deletes it once its size reaches zero. This spreads the operating system's inode work over time.
+AliSQL deletes large files asynchronously. If an `.ibd` file exceeds the size threshold, AliSQL first renames it to a temporary filename. A background thread then truncates it in 512 MB increments and deletes it once its size reaches zero. Truncating the file in increments avoids a sudden spike in kernel inode operations and makes file deletion smoother.
 
 ## Optimizing Buffer Pool Page Cleanup
 
