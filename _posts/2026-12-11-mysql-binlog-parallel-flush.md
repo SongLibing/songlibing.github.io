@@ -1,5 +1,5 @@
 ---
-title: MySQL Binlog 并行刷写的设计
+title: MySQL Binlog Parallel Flush
 description: 从组提交的 LOCK_log 瓶颈出发，分析多个提交组如何并行填充 Binlog 环形缓冲区，以及文件写入、持久化和引擎提交如何维持各自的顺序。
 date: 2026-12-11 00:00:00 +0800
 categories: [数据库, MySQL]
