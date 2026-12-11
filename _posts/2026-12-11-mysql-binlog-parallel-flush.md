@@ -17,7 +17,7 @@ BGC 有两个主要瓶颈。
 1. **Flush 阶段串行，限制高并发吞吐。** 一个提交组的 leader 持有 `LOCK_log`，逐个处理组内事务的 Binlog Cache，其他组必须等待。即使减少 Binlog 刷盘次数，这段工作也仍然串行。
 2. **两次同步 I/O 串联，增加提交延迟。** 在 `innodb_flush_log_at_trx_commit=1`、`sync_binlog=1` 时，同一个提交组要先同步 Redo，再同步 Binlog 文件。组提交可以让多个事务分摊 I/O，但单组仍需等待这两次同步。
 
-AliSQL 的 Binlog in Redo 提交路径结合了两项优化。多个组通过共享 Buffer 并行准备 Binlog，缓解 Flush 阶段的串行瓶颈。Binlog Events与事务的 prepare 记录一起持久化到 InnoDB Redo，Binlog 文件的同步交给后台线程。在 RDS MySQL 8.4 的参数表中，Binlog in Redo 的开关默认是 `ON`，实际是否走这条路径仍取决于实例配置和事务是否满足条件。[AliSQL Binlog in Redo](https://help.aliyun.com/zh/rds/apsaradb-rds-for-mysql/binlog-in-redo) · [RDS MySQL 8.4 参数表](https://help.aliyun.com/zh/rds/apsaradb-rds-for-mysql/rds-mysql-parameters-list/)
+AliSQL 的 Binlog in Redo 提交路径结合了两项优化。多个组通过共享 Buffer 并行准备 Binlog，缓解 Flush 阶段的串行瓶颈。Binlog Events与事务的 prepare 记录一起持久化到 InnoDB Redo，Binlog 文件的同步交给后台线程。Binlog in Redo 在 RDS 8.0 和 RDS 8.4 上均默认开启。详情请参考官网文档：[Binlog In Redo](https://help.aliyun.com/zh/rds/apsaradb-rds-for-mysql/binlog-in-redo)。
 
 这两项优化都已作为设计提案贡献给 MySQL 社区。最初的社区提案将它们一起讨论，后来拆为两个 issue。[原始提案 #114](https://github.com/mysql/mysql-community/issues/114)
 
