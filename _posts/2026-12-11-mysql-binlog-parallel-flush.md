@@ -40,6 +40,8 @@ Flush 阶段的 leader 持有 `LOCK_log`，逐个处理组内事务的 Binlog Ca
 
 把 Flush 拆成两段。**Flush Prepare** 在 `LOCK_log` 下确定顺序和文件位置。之后，各组 leader 可以并行填充共享 Buffer，由后台写线程按确定的顺序写入文件。后台同步线程负责 `fsync`。
 
+![Binlog Parallel Flush 设计图。提交组依次预留区间，并行填充共享 Buffer，后台线程按顺序写入并持久化 Binlog。](/assets/img/binlog-parallel-flush-design.svg)
+
 ### 给每个提交组预留一个文件区间
 
 设计继续使用现有的 Flush 队列组队。Leader 取得 `LOCK_log` 后，为组内事务分配自动 GTID，计算逻辑时间戳和依赖信息，再根据事件的实际编码长度给整组预留一段连续的文件区间。这个区间也决定事件头里的 `end_log_pos`。

@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 650" role="img" aria-labelledby="title desc">
+<title id="title">Binlog Parallel Flush 提交流程</title>
+<desc id="desc">多个提交组依次预留文件区间，再并行填充 Binlog Buffer。后台线程按序写入并持久化 Binlog，提交组等待对应的进度后提交。</desc>
+<rect width="920" height="650" rx="16" fill="#fff"/>
+<g font-family="Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif" fill="#182c45">
+<rect x="24" y="22" width="552" height="52" rx="8" fill="#f3f6fa" stroke="#bdcadb"/>
+<text x="300" y="53" text-anchor="middle" font-size="15" fill="#182c45" font-weight="700">Flush 队列组成提交组</text>
+<polyline points="300,74 300,88" fill="none" stroke="#52657c" stroke-width="1.6"/>
+<polygon points="300,93 297,87 303,87" fill="#52657c"/>
+<rect x="24" y="95" width="552" height="83" rx="8" fill="#eef4fb" stroke="#87a7c9"/>
+<text x="300" y="123" text-anchor="middle" font-size="15" fill="#182c45" font-weight="700">Flush Prepare（各组依次执行）</text>
+<text x="300" y="146" text-anchor="middle" font-size="15" fill="#182c45">分配 GTID 和逻辑时间戳，预留文件区间</text>
+<polyline points="112,178 112,202" fill="none" stroke="#32659b" stroke-width="1.6"/>
+<polygon points="112,207 109,201 115,201" fill="#32659b"/>
+<text x="112" y="228" text-anchor="middle" font-size="15" fill="#32659b" font-weight="700">A 组</text>
+<rect x="25" y="244" width="174" height="111" rx="8" fill="#eaf2fc" stroke="#32659b"/>
+<text x="112" y="270" text-anchor="middle" font-size="15" fill="#182c45" font-weight="700">并行 Flush</text>
+<text x="112" y="293" text-anchor="middle" font-size="15" fill="#182c45">填充各自的 Buffer 区间</text>
+<text x="112" y="316" text-anchor="middle" font-size="15" fill="#182c45">Redo 就绪后发布</text>
+<polyline points="112,355 112,434" fill="none" stroke="#32659b" stroke-width="1.6"/>
+<polygon points="112,439 109,433 115,433" fill="#32659b"/>
+<polyline points="112,518 112,553" fill="none" stroke="#32659b" stroke-width="1.6"/>
+<polygon points="112,558 109,552 115,552" fill="#32659b"/>
+<rect x="25" y="560" width="174" height="57" rx="8" fill="#eaf2fc" stroke="#32659b"/>
+<text x="112" y="593" text-anchor="middle" font-size="15" fill="#182c45" font-weight="700">A 组提交引擎事务</text>
+<polyline points="300,178 300,202" fill="none" stroke="#257365" stroke-width="1.6"/>
+<polygon points="300,207 297,201 303,201" fill="#257365"/>
+<text x="300" y="228" text-anchor="middle" font-size="15" fill="#257365" font-weight="700">B 组</text>
+<rect x="213" y="244" width="174" height="111" rx="8" fill="#e8f5f1" stroke="#257365"/>
+<text x="300" y="270" text-anchor="middle" font-size="15" fill="#182c45" font-weight="700">并行 Flush</text>
+<text x="300" y="293" text-anchor="middle" font-size="15" fill="#182c45">填充各自的 Buffer 区间</text>
+<text x="300" y="316" text-anchor="middle" font-size="15" fill="#182c45">Redo 就绪后发布</text>
+<polyline points="300,355 300,434" fill="none" stroke="#257365" stroke-width="1.6"/>
+<polygon points="300,439 297,433 303,433" fill="#257365"/>
+<polyline points="300,518 300,553" fill="none" stroke="#257365" stroke-width="1.6"/>
+<polygon points="300,558 297,552 303,552" fill="#257365"/>
+<rect x="213" y="560" width="174" height="57" rx="8" fill="#e8f5f1" stroke="#257365"/>
+<text x="300" y="593" text-anchor="middle" font-size="15" fill="#182c45" font-weight="700">B 组提交引擎事务</text>
+<polyline points="488,178 488,202" fill="none" stroke="#96602d" stroke-width="1.6"/>
+<polygon points="488,207 485,201 491,201" fill="#96602d"/>
+<text x="488" y="228" text-anchor="middle" font-size="15" fill="#96602d" font-weight="700">C 组</text>
+<rect x="401" y="244" width="174" height="111" rx="8" fill="#fbf1e7" stroke="#96602d"/>
+<text x="488" y="270" text-anchor="middle" font-size="15" fill="#182c45" font-weight="700">并行 Flush</text>
+<text x="488" y="293" text-anchor="middle" font-size="15" fill="#182c45">填充各自的 Buffer 区间</text>
+<text x="488" y="316" text-anchor="middle" font-size="15" fill="#182c45">Redo 就绪后发布</text>
+<polyline points="488,355 488,434" fill="none" stroke="#96602d" stroke-width="1.6"/>
+<polygon points="488,439 485,433 491,433" fill="#96602d"/>
+<polyline points="488,518 488,553" fill="none" stroke="#96602d" stroke-width="1.6"/>
+<polygon points="488,558 485,552 491,552" fill="#96602d"/>
+<rect x="401" y="560" width="174" height="57" rx="8" fill="#fbf1e7" stroke="#96602d"/>
+<text x="488" y="593" text-anchor="middle" font-size="15" fill="#182c45" font-weight="700">C 组提交引擎事务</text>
+<circle cx="112" cy="366" r="2.7" fill="#32659b"/>
+<polyline points="112,366 599,366" fill="none" stroke="#32659b" stroke-width="1.6"/>
+<polygon points="604,366 598,369 598,363" fill="#32659b"/>
+<circle cx="300" cy="378" r="2.7" fill="#257365"/>
+<polyline points="300,378 599,378" fill="none" stroke="#257365" stroke-width="1.6"/>
+<polygon points="604,378 598,381 598,375" fill="#257365"/>
+<circle cx="488" cy="390" r="2.7" fill="#96602d"/>
+<polyline points="488,390 599,390" fill="none" stroke="#96602d" stroke-width="1.6"/>
+<polygon points="604,390 598,393 598,387" fill="#96602d"/>
+<rect x="606" y="340" width="289" height="72" rx="8" fill="#f3f6fa" stroke="#bdcadb"/>
+<text x="750" y="364" text-anchor="middle" font-size="15" fill="#182c45" font-weight="700">共享 Binlog 环形 Buffer</text>
+<rect x="634" y="374" width="72" height="25" rx="8" fill="#eaf2fc" stroke="#32659b"/>
+<text x="670" y="392" text-anchor="middle" font-size="14" fill="#32659b" font-weight="700">A</text>
+<rect x="714" y="374" width="72" height="25" rx="8" fill="#e8f5f1" stroke="#257365"/>
+<text x="750" y="392" text-anchor="middle" font-size="14" fill="#257365" font-weight="700">B</text>
+<rect x="794" y="374" width="72" height="25" rx="8" fill="#fbf1e7" stroke="#96602d"/>
+<text x="830" y="392" text-anchor="middle" font-size="14" fill="#96602d" font-weight="700">C</text>
+<polyline points="750,412 750,434" fill="none" stroke="#52657c" stroke-width="1.6"/>
+<polygon points="750,439 747,433 753,433" fill="#52657c"/>
+<rect x="606" y="441" width="289" height="64" rx="8" fill="#eef4fb" stroke="#87a7c9"/>
+<text x="750" y="465" text-anchor="middle" font-size="15" fill="#182c45" font-weight="700">后台写线程</text>
+<text x="750" y="488" text-anchor="middle" font-size="15" fill="#182c45">按文件顺序写入连续就绪的组</text>
+<polyline points="750,505 750,544" fill="none" stroke="#52657c" stroke-width="1.6"/>
+<polygon points="750,549 747,543 753,543" fill="#52657c"/>
+<rect x="606" y="551" width="289" height="66" rx="8" fill="#eef4fb" stroke="#87a7c9"/>
+<text x="750" y="577" text-anchor="middle" font-size="15" fill="#182c45" font-weight="700">后台同步线程</text>
+<text x="750" y="600" text-anchor="middle" font-size="15" fill="#182c45">持久化 Binlog（fsync）</text>
+<rect x="24" y="441" width="552" height="77" rx="8" fill="#f3f6fa" stroke="#bdcadb"/>
+<text x="300" y="468" text-anchor="middle" font-size="15" fill="#182c45" font-weight="700">各组等待自己的进度</text>
+<text x="300" y="493" text-anchor="middle" font-size="14" fill="#182c45">sync_binlog = 1 等待持久化，否则等待写入</text>
+<polyline points="606,473 583,473" fill="none" stroke="#52657c" stroke-width="1.6"/>
+<polygon points="578,473 584,470 584,476" fill="#52657c"/>
+<polyline points="606,584 591,584 591,496 583,496" fill="none" stroke="#52657c" stroke-width="1.6"/>
+<polygon points="578,496 584,493 584,499" fill="#52657c"/>
+</g>
+</svg>
