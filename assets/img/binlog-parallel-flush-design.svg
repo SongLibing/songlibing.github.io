@@ -10,9 +10,9 @@
 <rect x="24" y="95" width="552" height="83" rx="8" fill="#eef4fb" stroke="#87a7c9"/>
 <text x="300" y="123" text-anchor="middle" font-size="15" fill="#182c45" font-weight="700">Flush Prepare（各组依次执行）</text>
 <text x="300" y="146" text-anchor="middle" font-size="15" fill="#182c45">分配 GTID 和逻辑时间戳，预留文件区间</text>
-<polyline points="112,178 112,202" fill="none" stroke="#32659b" stroke-width="1.6"/>
-<polygon points="112,207 109,201 115,201" fill="#32659b"/>
-<text x="112" y="228" text-anchor="middle" font-size="15" fill="#32659b" font-weight="700">A 组</text>
+<polyline points="112,178 112,237" fill="none" stroke="#32659b" stroke-width="1.6"/>
+<polygon points="112,242 109,236 115,236" fill="#32659b"/>
+<text x="124" y="220" text-anchor="start" font-size="15" fill="#32659b" font-weight="700">A 组</text>
 <rect x="25" y="244" width="174" height="111" rx="8" fill="#eaf2fc" stroke="#32659b"/>
 <text x="112" y="270" text-anchor="middle" font-size="15" fill="#182c45" font-weight="700">并行 Flush</text>
 <text x="112" y="293" text-anchor="middle" font-size="15" fill="#182c45">填充各自的 Buffer 区间</text>
@@ -23,9 +23,9 @@
 <polygon points="112,630 109,624 115,624" fill="#32659b"/>
 <rect x="25" y="632" width="174" height="57" rx="8" fill="#eaf2fc" stroke="#32659b"/>
 <text x="112" y="665" text-anchor="middle" font-size="15" fill="#182c45" font-weight="700">A 组提交引擎事务</text>
-<polyline points="300,178 300,202" fill="none" stroke="#257365" stroke-width="1.6"/>
-<polygon points="300,207 297,201 303,201" fill="#257365"/>
-<text x="300" y="228" text-anchor="middle" font-size="15" fill="#257365" font-weight="700">B 组</text>
+<polyline points="300,178 300,237" fill="none" stroke="#257365" stroke-width="1.6"/>
+<polygon points="300,242 297,236 303,236" fill="#257365"/>
+<text x="312" y="220" text-anchor="start" font-size="15" fill="#257365" font-weight="700">B 组</text>
 <rect x="213" y="244" width="174" height="111" rx="8" fill="#e8f5f1" stroke="#257365"/>
 <text x="300" y="270" text-anchor="middle" font-size="15" fill="#182c45" font-weight="700">并行 Flush</text>
 <text x="300" y="293" text-anchor="middle" font-size="15" fill="#182c45">填充各自的 Buffer 区间</text>
@@ -36,9 +36,9 @@
 <polygon points="300,630 297,624 303,624" fill="#257365"/>
 <rect x="213" y="632" width="174" height="57" rx="8" fill="#e8f5f1" stroke="#257365"/>
 <text x="300" y="665" text-anchor="middle" font-size="15" fill="#182c45" font-weight="700">B 组提交引擎事务</text>
-<polyline points="488,178 488,202" fill="none" stroke="#96602d" stroke-width="1.6"/>
-<polygon points="488,207 485,201 491,201" fill="#96602d"/>
-<text x="488" y="228" text-anchor="middle" font-size="15" fill="#96602d" font-weight="700">C 组</text>
+<polyline points="488,178 488,237" fill="none" stroke="#96602d" stroke-width="1.6"/>
+<polygon points="488,242 485,236 491,236" fill="#96602d"/>
+<text x="500" y="220" text-anchor="start" font-size="15" fill="#96602d" font-weight="700">C 组</text>
 <rect x="401" y="244" width="174" height="111" rx="8" fill="#fbf1e7" stroke="#96602d"/>
 <text x="488" y="270" text-anchor="middle" font-size="15" fill="#182c45" font-weight="700">并行 Flush</text>
 <text x="488" y="293" text-anchor="middle" font-size="15" fill="#182c45">填充各自的 Buffer 区间</text>
