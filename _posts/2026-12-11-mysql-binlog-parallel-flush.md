@@ -68,8 +68,6 @@ Flush Prepare 完成后，走 Buffer 路径的提交组释放 `LOCK_log`。每�
 
 这个例子也说明了并行刷写的一个限制。队首的组迟迟不能就绪时，后续组即使已经填完也得等着。写入位置不前进，环形 Buffer 就无法回收空间，更多 leader 会在 Buffer 前等待。
 
-对于放不进 Buffer 的提交组，leader 等前面的组写完后，在 `LOCK_log` 下把这一组直接写入文件。该组之后仍按相同的写入或同步进度等待，再进入引擎提交。Buffer 大小因此决定哪些组能并行填充，并不限制事务大小。设计中的 `binlog_direct_write_groups` 和 `binlog_total_write_groups` 可以用来观察有多少组走了直接写入路径。[设计 PR #888](https://github.com/mysql/mysql-server/pull/888)
-
 ### 写入、持久化和引擎提交是三个不同的进度
 
 **写入文件。** 写线程推进已写入的位置，并释放相应的 Buffer 空间。此时文件内容可能仍在操作系统缓存里。
