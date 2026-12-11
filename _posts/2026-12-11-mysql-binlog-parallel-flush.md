@@ -48,7 +48,13 @@ Flush 阶段的 leader 持有 `LOCK_log`，逐个处理组内事务的 Binlog Ca
 
 精确计算长度是并行的前提。例如 GTID Event 中采用变长编码的字段在跨过编码边界时会变长。如果预留时少算了一个字节，后续组的起点就会落在前一组的数据里。
 
-预留的是文件位置。Buffer 本身是一块共享的环形内存，文件位置通过取模映射到 Buffer 偏移。假设 Buffer 容量为 `C`，后台已经写到了 `flushed_pos`，那么整个组的结束位置满足 `end <= flushed_pos + C` 时，leader 才能开始填充。这个条件保证环形 Buffer 回绕时，后面的组不会覆盖尚未写入文件的字节。等待空间的普通提交组已经释放了 `LOCK_log`。[设计 PR #888](https://github.com/mysql/mysql-server/pull/888)
+### Binlog Buffer
+
+Binlog Buffer 是一个由多个提交组共享的环形 Buffer。各组 leader 将 Binlog Events 填入各自的区间，后台写线程按文件顺序把数据写入 Binlog 文件。
+
+- **按文件位置定位。** Flush Prepare 预留的是 Binlog 文件区间。文件位置对 Buffer 容量 `C` 取模，得到对应的 Buffer 偏移。各组写入自己的区间，可以并行填充。
+- **写入文件后复用空间。** `flushed_pos` 是后台写线程已经写到的文件位置。只有当组的结束位置满足 `end <= flushed_pos + C` 时，leader 才能开始填充整组数据。这个条件防止 Buffer 回绕时覆盖尚未写入文件的数据。
+- **等待空间时释放锁。** 普通提交组预留文件区间后就释放 `LOCK_log`。如果 Buffer 空间暂时不足，leader 在锁外等待，其他组仍可进入 Flush Prepare。[设计 PR #888](https://github.com/mysql/mysql-server/pull/888)
 
 ### 内存里可以乱序完成，文件里必须连续
 
