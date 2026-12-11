@@ -217,7 +217,7 @@ Discarding the tablespace avoids dropping individual indexes, which avoids the A
 MySQL 8.0 makes several changes that reduce the impact of dropping a table.
 
 - InnoDB can drop a table without removing the individual B+ trees from its tablespace.
-- InnoDB uses an LRU scan to clean up AHI entries and skips the scan for indexes with no entries. With AHI disabled, this cleanup incurs no scan cost.
+- InnoDB uses an LRU scan to clean up AHI entries and skips the scan for indexes with no AHI entries. With AHI disabled, this cleanup incurs no scan cost.
 - Tablespace versioning lets InnoDB leave stale data pages in the buffer pool when it drops a table, avoiding a separate LRU scan to remove those pages.
 - Atomic DDL moves physical tablespace deletion to the `post_ddl` phase, avoiding a prolonged hold on `dict_sys::mutex`. See [How Atomic DDL Works in MySQL 8.0](/posts/mysql-atomic-ddl-en/).
 - `TRUNCATE TABLE` uses a drop-and-create sequence internally, avoiding a prolonged hold on the tablespace mutex.
