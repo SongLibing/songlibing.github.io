@@ -48,6 +48,12 @@ Flush 阶段的 leader 持有 `LOCK_log`，逐个处理组内事务的 Binlog Ca
 
 精确计算长度是并行的前提。例如 GTID Event 中采用变长编码的字段在跨过编码边界时会变长。如果预留时少算了一个字节，后续组的起点就会落在前一组的数据里。
 
+### 并行 Flush 阶段
+
+Flush Prepare 完成后，走 Buffer 路径的提交组释放 `LOCK_log`。每个组的 leader 等到自己的区间可用，就把组内各事务的 Binlog Cache 写入 Binlog Buffer。各组使用互不重叠的区间，可以同时填充。
+
+整组 Binlog Events 写入 Buffer 且引擎日志达到当前配置要求的准备条件后，leader 将该组标记为就绪，并通知后台写线程。各组完成的先后顺序可以不同于预留文件区间的顺序。
+
 ### Binlog Buffer
 
 Binlog Buffer 是一个由多个提交组共享的环形 Buffer。各组 leader 将 Binlog Events 填入各自的区间，后台写线程按文件顺序把数据写入 Binlog 文件。
@@ -68,7 +74,7 @@ Binlog Buffer 是一个由多个提交组共享的环形 Buffer。各组 leader 
 A 就绪后        [ A           | B           | C ] → 顺序写入文件
 ```
 
-组内的 Binlog Events已经全部写入 Buffer，并且引擎日志达到该配置要求的准备条件后，leader 才把组标记为就绪。后台写线程从上次写入的位置开始，找到最长的一段连续就绪区间，将其写入 Binlog 文件。一旦遇到缺口就停止。这样，写线程可以合并多组数据，复制线程也只会看到完整的 Binlog 前缀。
+后台写线程从上次写入的位置开始，找到最长的一段连续就绪区间，将其写入 Binlog 文件。一旦遇到缺口就停止。这样，写线程可以合并多组数据，复制线程也只会看到完整的 Binlog 前缀。
 
 这个例子也说明了并行刷写的一个限制。队首的组迟迟不能就绪时，后续组即使已经填完也得等着。写入位置不前进，环形 Buffer 就无法回收空间，更多 leader 会在 Buffer 前等待。
 
